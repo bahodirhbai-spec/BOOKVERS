@@ -7,3 +7,5 @@ uploads/
 backups/
 test-natija.txt
 .env
+.env.*
+!.env.example

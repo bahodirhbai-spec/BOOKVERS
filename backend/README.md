@@ -214,6 +214,13 @@ Mahalliy manzillar ham ishlaydi:
 > server qayta ishga tushganda ham avtomatik ishlaydi, Tailscale Funnel esa HTTPS link beradi.
 > Batafsil: `backend/deploy/DEPLOY.md`.
 
+### Alwaysdata (24/7 va hisobsiz kompyuter)
+
+VPS o'rniga bepul Alwaysdata ham ishlatiladi: `backend/deploy/alwaysdata/ALWAYSDATA.md`.
+Bepul rejada havola `https://<hisob-nomi>.alwaysdata.net` ko'rinishida bo'ladi
+(masalan `https://ummat_xazinasi.alwaysdata.net`). `upload.sh` kodi, DB va yuklangan
+kitoblarni yuklaydi; `run.sh` esa FastAPI ni Alwaysdata bergan `$IP`/`$PORT` da ishga tushiradi.
+
 ### O'z domeningiz bilan (ixtiyoriy, kelajak uchun)
 
 Agar keyinchalik `https://bookverse.uz` kabi brendli link xohlasangiz:
