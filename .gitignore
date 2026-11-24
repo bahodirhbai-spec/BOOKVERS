@@ -1,0 +1,9 @@
+backend/venv/
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+backend/bookverse.db
+uploads/
+backups/
+test-natija.txt
+.env

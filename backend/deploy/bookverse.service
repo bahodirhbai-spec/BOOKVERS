@@ -1,0 +1,19 @@
+[Unit]
+Description=BOOKVERSE FastAPI server
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=bookverse
+Group=bookverse
+WorkingDirectory=/opt/bookverse/backend
+EnvironmentFile=/opt/bookverse/backend/.env
+ExecStart=/opt/bookverse/backend/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

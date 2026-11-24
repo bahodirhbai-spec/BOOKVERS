@@ -1,0 +1,5 @@
+Generic single-database configuration for BOOKVERSE.
+
+Usage:
+    ./venv/bin/alembic upgrade head
+    ./venv/bin/alembic revision --autogenerate -m "description"

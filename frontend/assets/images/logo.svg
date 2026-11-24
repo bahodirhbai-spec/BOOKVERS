@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BOOKVERSE logo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0b1020"/>
+  <path d="M13 16c7-2 13-1 19 3v31c-6-4-12-5-19-3V16Z" fill="url(#g)" opacity=".95"/>
+  <path d="M51 16c-7-2-13-1-19 3v31c6-4 12-5 19-3V16Z" fill="#818cf8"/>
+  <path d="M32 19v31" stroke="#f8fafc" stroke-width="2" opacity=".8"/>
+  <path d="M18 24c4-.8 7-.4 10 1.4M18 30c4-.8 7-.4 10 1.4M46 24c-4-.8-7-.4-10 1.4M46 30c-4-.8-7-.4-10 1.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55" fill="none"/>
+</svg>

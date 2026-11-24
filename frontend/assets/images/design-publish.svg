@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Arial, sans-serif">
+  <rect width="1440" height="900" fill="#f1f5f9"/>
+  <rect x="0" y="0" width="250" height="900" fill="#ffffff"/>
+  <circle cx="40" cy="40" r="13" fill="#f59e0b"/><text x="62" y="47" fill="#1e293b" font-size="18" font-weight="bold">BOOKVERSE</text>
+  <g font-size="14">
+    <rect x="16" y="90" width="218" height="42" rx="8" fill="#eef2ff"/><text x="36" y="117" fill="#4338ca" font-weight="bold">📊 Boshqaruv paneli</text>
+    <text x="36" y="165" fill="#475569">📚 Mening kitoblarim</text>
+    <text x="36" y="205" fill="#4338ca" font-weight="bold">➕ Kitob qo'shish</text>
+    <text x="36" y="245" fill="#475569">💬 Xabarlar</text>
+    <text x="36" y="285" fill="#475569">📈 Statistika</text>
+    <text x="36" y="325" fill="#475569">⚙️ Sozlamalar</text>
+  </g>
+  <text x="290" y="60" fill="#0f172a" font-size="28" font-weight="bold">Yangi kitob qo'shish</text>
+  <text x="290" y="86" fill="#64748b" font-size="14">Kitobingizni yuklang va darhol kutubxonada e'lon qiling.</text>
+  <!-- form card -->
+  <rect x="290" y="112" width="700" height="730" rx="16" fill="#ffffff"/>
+  <text x="322" y="152" fill="#0f172a" font-size="17" font-weight="bold">Kitob haqida ma'lumot</text>
+  <g font-size="13" fill="#64748b">
+    <text x="322" y="188">Kitob nomi</text><rect x="322" y="198" width="636" height="42" rx="8" fill="#f8fafc" stroke="#e2e8f0"/><text x="336" y="224">Masalan: Shamol kitobi</text>
+    <text x="322" y="270">Muallif</text><rect x="322" y="280" width="636" height="42" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="322" y="352">Tavsif</text><rect x="322" y="362" width="636" height="86" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  </g>
+  <g font-size="13" fill="#64748b">
+    <text x="322" y="480">Janr</text><rect x="322" y="490" width="300" height="42" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="648" y="480">Til</text><rect x="648" y="490" width="310" height="42" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="322" y="562">Nashr yili</text><rect x="322" y="572" width="300" height="42" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="648" y="562">Litsenziya</text><rect x="648" y="572" width="310" height="42" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+  </g>
+  <g font-size="14">
+    <rect x="322" y="642" width="300" height="86" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-dasharray="6 4"/>
+    <text x="362" y="682" fill="#4338ca">🖼 Muqova rasmi</text><text x="362" y="706" fill="#64748b" font-size="12">PNG, JPG, WEBP · 10 MB</text>
+    <rect x="640" y="642" width="318" height="86" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-dasharray="6 4"/>
+    <text x="680" y="682" fill="#4338ca">📄 PDF / EPUB fayl</text><text x="680" y="706" fill="#64748b" font-size="12">100 MB gacha</text>
+  </g>
+  <g font-size="14">
+    <rect x="322" y="750" width="150" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/><text x="352" y="778" fill="#475569">Bekor qilish</text>
+    <rect x="488" y="750" width="200" height="44" rx="8" fill="#4338ca"/><text x="516" y="778" fill="#fff" font-weight="bold">Saqlash</text>
+    <rect x="704" y="750" width="254" height="44" rx="8" fill="#f59e0b"/><text x="744" y="778" fill="#1c1917" font-weight="bold">Kitobni e'lon qilish</text>
+  </g>
+  <!-- right preview -->
+  <rect x="1020" y="112" width="370" height="250" rx="16" fill="#ffffff"/>
+  <text x="1046" y="148" fill="#0f172a" font-size="16" font-weight="bold">Muqova ko'rinishi</text>
+  <rect x="1140" y="166" width="130" height="170" rx="8" fill="#4f46e5"/>
+  <text x="1155" y="250" fill="#fff" font-size="14">Shamol</text><text x="1155" y="272" fill="#fff" font-size="14">kitobi</text>
+  <g>
+    <rect x="1020" y="384" width="176" height="110" rx="14" fill="#ffffff"/>
+    <text x="1040" y="416" fill="#64748b" font-size="12">Kitoblarim</text><text x="1040" y="452" fill="#0f172a" font-size="24" font-weight="bold">12</text>
+    <rect x="1214" y="384" width="176" height="110" rx="14" fill="#ffffff"/>
+    <text x="1234" y="416" fill="#64748b" font-size="12">Ko'rishlar</text><text x="1234" y="452" fill="#0f172a" font-size="24" font-weight="bold">3 480</text>
+    <rect x="1020" y="512" width="370" height="110" rx="14" fill="#ffffff"/>
+    <text x="1040" y="544" fill="#64748b" font-size="12">Yangilar</text><text x="1040" y="580" fill="#0f172a" font-size="24" font-weight="bold">8 xabar</text>
+  </g>
+</svg>

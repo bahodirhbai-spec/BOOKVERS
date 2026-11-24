@@ -1,0 +1,39 @@
+/* Book reader */
+.reader-page { min-height: 100vh; }
+.reader-topbar { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+.reader-topbar-inner { display: flex; align-items: center; gap: 12px; padding: 10px 0; flex-wrap: wrap; }
+.reader-title { flex: 1; min-width: 160px; }
+.reader-title strong { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-title small { color: var(--text-muted); font-size: 11px; }
+.reader-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.reader-tools .icon-btn { width: 34px; height: 34px; }
+.reader-tools select, .reader-tools input[type="number"] { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; }
+.reader-tools input[type="number"] { width: 62px; text-align: center; }
+.reader-stage { display: flex; justify-content: center; padding: 24px 16px 40px; }
+.reader-document { width: 100%; max-width: 860px; min-height: 70vh; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); display: flex; justify-content: center; overflow: auto; }
+.reader-document canvas { max-width: 100%; height: auto; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+#epub-viewer { width: 100%; min-height: 70vh; color: var(--text); }
+#epub-viewer p { line-height: 1.75; }
+#text-content { width: 100%; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: var(--reader-font, 15px); line-height: 1.8; color: var(--text); }
+.reader-loading { display: grid; place-items: center; gap: 12px; min-height: 60vh; color: var(--text-muted); font-size: 13px; }
+.reader-bottom { position: sticky; bottom: 0; z-index: 25; background: color-mix(in srgb, var(--bg) 95%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding: 10px 0; }
+.reader-bottom-inner { display: flex; align-items: center; gap: 14px; }
+.progress-range { flex: 1; accent-color: var(--primary); cursor: pointer; }
+.progress-label { min-width: 78px; text-align: right; font-size: 12px; color: var(--text-muted); }
+.bookmark-panel { position: fixed; right: 18px; top: 82px; width: 300px; max-height: 65vh; overflow: auto; z-index: 60; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+.bookmark-panel h4 { font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+.bookmark-item { display: flex; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--border); font-size: 12.5px; }
+.bookmark-item .bookmark-main { flex: 1; cursor: pointer; }
+.bookmark-item small { display: block; color: var(--text-muted); font-size: 11px; }
+.bookmark-item button { border: 0; background: none; color: var(--danger); font-size: 15px; }
+.reader-message { max-width: 520px; margin: 70px auto; text-align: center; padding: 34px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.reader-message .big-icon { font-size: 50px; margin-bottom: 12px; }
+.reader-aside-links { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+
+@media (max-width: 700px) {
+  .reader-topbar-inner { gap: 8px; }
+  .reader-tools { width: 100%; overflow-x: auto; }
+  .reader-document { padding: 10px; }
+  .bookmark-panel { right: 10px; left: 10px; width: auto; }
+  .progress-label { min-width: 58px; font-size: 11px; }
+}

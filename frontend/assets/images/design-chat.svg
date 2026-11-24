@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Arial, sans-serif">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1020"/><stop offset="1" stop-color="#141a35"/></linearGradient></defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1440" height="64" fill="#0d1226"/>
+  <circle cx="40" cy="32" r="13" fill="#f59e0b"/><text x="62" y="39" fill="#fff" font-size="17" font-weight="bold">BOOKVERSE</text>
+  <text x="250" y="39" fill="#fff" font-size="15">Xabarlar</text>
+  <!-- conversations -->
+  <rect x="0" y="64" width="330" height="836" fill="#0e1428"/>
+  <rect x="20" y="86" width="290" height="40" rx="20" fill="#1e293b"/>
+  <text x="44" y="112" fill="#64748b" font-size="13">🔍 Suhbat qidirish...</text>
+  <rect x="12" y="142" width="306" height="76" rx="12" fill="#312e81"/>
+  <circle cx="52" cy="180" r="22" fill="#f59e0b"/><text x="42" y="186" fill="#1c1917" font-size="14">NQ</text>
+  <text x="88" y="174" fill="#fff" font-size="14" font-weight="bold">Nodir Qoraboyev</text>
+  <text x="88" y="198" fill="#c7d2fe" font-size="12">Shamol kitobi haqida...</text>
+  <circle cx="290" cy="180" r="12" fill="#f59e0b"/><text x="285" y="185" fill="#1c1917" font-size="11">2</text>
+  <rect x="12" y="226" width="306" height="76" rx="12" fill="#151b34"/>
+  <circle cx="52" cy="264" r="22" fill="#6366f1"/><text x="43" y="270" fill="#fff" font-size="14">AY</text>
+  <text x="88" y="258" fill="#e2e8f0" font-size="14">Aziza Yusupova</text>
+  <text x="88" y="282" fill="#64748b" font-size="12">Rahmat!</text>
+  <!-- chat -->
+  <rect x="330" y="64" width="780" height="690" fill="#0b1020"/>
+  <text x="366" y="106" fill="#fff" font-size="18" font-weight="bold">Nodir Qoraboyev</text>
+  <text x="366" y="130" fill="#94a3b8" font-size="12">“Shamol kitobi” muallifi · onlayn</text>
+  <text x="690" y="180" fill="#64748b" font-size="12">BUGUN</text>
+  <rect x="366" y="200" width="380" height="64" rx="14" fill="#1e293b"/>
+  <text x="388" y="228" fill="#e2e8f0" font-size="14">Assalomu alaykum! Kitobingizni</text>
+  <text x="388" y="250" fill="#e2e8f0" font-size="14">o'qidim, juda yoqdi.</text>
+  <text x="366" y="282" fill="#475569" font-size="11">10:24</text>
+  <rect x="600" y="306" width="460" height="86" rx="14" fill="#4338ca"/>
+  <text x="624" y="336" fill="#fff" font-size="14">Rahmat! 2-bob haqida fikringiz</text>
+  <text x="624" y="358" fill="#fff" font-size="14">qanday? Xohlasangiz keyingi qismni</text>
+  <text x="624" y="380" fill="#fff" font-size="14">ham yuboraman.</text>
+  <text x="1010" y="410" fill="#475569" font-size="11">10:26 ✓✓</text>
+  <rect x="366" y="434" width="330" height="64" rx="14" fill="#1e293b"/>
+  <text x="388" y="462" fill="#e2e8f0" font-size="14">Ha, albatta yuboring 😊</text>
+  <text x="388" y="484" fill="#e2e8f0" font-size="14">Muallif bilan gaplashish zo'r!</text>
+  <rect x="366" y="540" width="220" height="44" rx="22" fill="#151b34" stroke="#334155"/>
+  <text x="384" y="568" fill="#cbd5e1" font-size="13">📎 kitob-haqida.txt</text>
+  <!-- input -->
+  <rect x="330" y="786" width="780" height="114" fill="#0e1428"/>
+  <rect x="366" y="808" width="620" height="52" rx="26" fill="#1e293b"/>
+  <text x="392" y="840" fill="#64748b" font-size="14">Xabar yozing...</text>
+  <rect x="1000" y="808" width="90" height="52" rx="26" fill="#f59e0b"/>
+  <text x="1024" y="840" fill="#1c1917" font-size="14" font-weight="bold">Yuborish</text>
+  <!-- right info -->
+  <rect x="1110" y="64" width="330" height="690" fill="#0e1428"/>
+  <rect x="1160" y="100" width="230" height="230" rx="12" fill="#4f46e5"/>
+  <text x="1175" y="215" fill="#fff" font-size="18" text-anchor="middle">Shamol</text>
+  <text x="1175" y="242" fill="#fff" font-size="18" text-anchor="middle">kitobi</text>
+  <text x="1140" y="368" fill="#fff" font-size="16" font-weight="bold">Nodir Qoraboyev</text>
+  <text x="1140" y="396" fill="#94a3b8" font-size="13">Bolalar yozuvchisi</text>
+  <text x="1140" y="430" fill="#cbd5e1" font-size="12">📚 3 ta kitob · 👥 1 240 obunachi</text>
+  <rect x="1140" y="456" width="200" height="42" rx="21" fill="#f59e0b"/>
+  <text x="1182" y="483" fill="#1c1917" font-size="14" font-weight="bold">+ Obuna bo'lish</text>
+  <text x="1140" y="540" fill="#94a3b8" font-size="12">Muallif profilini ko'rish →</text>
+  <text x="1140" y="570" fill="#94a3b8" font-size="12">Kitobni o'qish →</text>
+  <text x="1140" y="600" fill="#94a3b8" font-size="12">Shikoyat qilish</text>
+</svg>

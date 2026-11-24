@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitob qo'shish — BOOKVERSE</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('bv_theme')||'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body data-page="add-book">
+  <div data-bv-navbar></div>
+  <main class="container" style="padding:34px 0 60px">
+    <div class="page-head">
+      <div><span class="eyebrow">Ijodkorlik</span><h1>Yangi kitob qo'shish</h1><p>Asaringizni yuklang va BOOKVERSE hamjamiyati bilan ulashing</p></div>
+      <a class="btn btn-ghost btn-sm" href="dashboard.html">← Panelimga qaytish</a>
+    </div>
+    <div class="form-error" id="addBookError" role="alert"></div>
+    <form id="addBookForm">
+      <div class="add-form-grid">
+        <div>
+          <div class="form-panel">
+            <h2>Kitob haqida</h2>
+            <div class="field"><label for="bookTitle">Kitob nomi <span class="req">*</span></label><input id="bookTitle" name="title" type="text" placeholder="Masalan: Yulduzlar orasida" required></div>
+            <div class="field"><label for="bookDescription">Tavsif <span class="req">*</span></label><textarea id="bookDescription" name="description" rows="5" placeholder="Kitob haqida qisqacha ma'lumot..." required></textarea></div>
+            <div class="form-row">
+              <div class="field"><label for="bookAuthor">Muallif <span class="req">*</span></label><input id="bookAuthor" name="author_name" type="text" placeholder="Muallif ismi" required></div>
+              <div class="field"><label for="bookLanguage">Til <span class="req">*</span></label><input id="bookLanguage" name="language" type="text" value="uz" placeholder="uz, ru, en..." required></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="bookYear">Nashr yili</label><input id="bookYear" name="year" type="number" min="1000" max="2100" value="2026"></div>
+              <div class="field"><label for="bookLicense">Litsenziya</label><input id="bookLicense" name="license" type="text" placeholder="CC BY 4.0 / Muallif huquqi"></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="bookPrice">Narxi (so'm)</label><input id="bookPrice" name="price" type="number" min="0" step="0.01" value="0"></div>
+              <div class="field"><label>&nbsp;</label><label class="switch-line"><input type="checkbox" name="is_free" id="bookIsFree" checked> Kitob bepul</label></div>
+            </div>
+          </div>
+
+          <div class="form-panel">
+            <h2>Fayllar</h2>
+            <div class="field"><label for="bookCover">Muqova rasmi</label><input id="bookCover" name="cover" type="file" accept="image/*"></div>
+            <div class="field"><label for="bookImages">Qo'shimcha rasmlar</label><input id="bookImages" name="images" type="file" accept="image/*" multiple><span class="file-list-preview" id="imagesPreview">Bir nechta rasm tanlash mumkin</span></div>
+            <div class="field"><label for="bookFiles">Kitob fayllari <span class="req">*</span></label><input id="bookFiles" name="files" type="file" accept=".pdf,.epub,.txt,.doc,.docx" multiple><span class="file-list-preview" id="filesPreview">PDF, EPUB yoki TXT fayllarini yuklang</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="form-panel">
+            <h2>Kategoriyalar</h2>
+            <div class="checkbox-grid" id="addBookCategories"><span class="muted">Kategoriyalar yuklanmoqda...</span></div>
+            <span class="field-hint">Bir nechta kategoriyani tanlashingiz mumkin.</span>
+          </div>
+          <div class="form-panel" style="text-align:center">
+            <h2>Muqova ko'rinishi</h2>
+            <div class="cover-preview empty" id="coverPreview">Muqova tanlanmagan</div>
+            <button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">Kitobni nashr etish</button>
+            <span class="field-hint" style="display:block;margin-top:10px">Nashr etgandan keyin kitobingiz panelingizda ko'rinadi.</span>
+          </div>
+        </div>
+      </div>
+    </form>
+  </main>
+  <div data-bv-footer></div>
+  <div id="bv-toasts" class="toast-stack"></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

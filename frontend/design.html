@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BOOKVERSE — dizayn maketlari</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, Arial, sans-serif; background: #0b1020; color: #e2e8f0; }
+    header { padding: 48px 24px 20px; text-align: center; }
+    h1 { margin: 0 0 10px; font-size: 34px; color: #fff; }
+    p { margin: 0; color: #94a3b8; }
+    .grid { max-width: 1500px; margin: 24px auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 28px; }
+    .card { background: #151b34; border: 1px solid #253055; border-radius: 18px; overflow: hidden; }
+    .card img { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; object-position: top; border-bottom: 1px solid #253055; }
+    .card div { padding: 18px 22px 22px; }
+    .card h2 { margin: 0 0 6px; font-size: 20px; color: #f59e0b; }
+    .card small { color: #94a3b8; line-height: 1.6; display: block; }
+    a { color: #a5b4fc; }
+    .back { display: inline-block; margin-top: 18px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>BOOKVERSE dizayn maketlari</h1>
+    <p>Har bir rasm ustiga bosib kattalashtirib ko'rishingiz mumkin. Haqiqiy sahifalar shu maketlar asosida yaratilgan.</p>
+    <a class="back" href="index.html">← Asosiy sahifaga qaytish</a>
+  </header>
+  <main class="grid">
+    <article class="card">
+      <a href="assets/images/design-home.png" target="_blank"><img src="assets/images/design-home.png" alt="Bosh sahifa va kutubxona dizayni"></a>
+      <div><h2>01 · Bosh sahifa / Kutubxona</h2><small>Qidiruv, kategoriyalar, mashhur va yangi kitoblar, muallifga o'tish.</small></div>
+    </article>
+    <article class="card">
+      <a href="assets/images/design-reader.png" target="_blank"><img src="assets/images/design-reader.png" alt="Kitob o'qish sahifasi dizayni"></a>
+      <div><h2>02 · O'qish sahifasi</h2><small>Sahifalar, boblar, xatcho'plar, shrift hajmi, o'qish jarayoni va muallif bilan chat.</small></div>
+    </article>
+    <article class="card">
+      <a href="assets/images/design-publish.png" target="_blank"><img src="assets/images/design-publish.png" alt="Kitob qo'shish dizayni"></a>
+      <div><h2>03 · Kitob qo'shish / Panel</h2><small>Muqova, rasmlar, PDF/EPUB yuklash, janr, litsenziya va statistikalar.</small></div>
+    </article>
+    <article class="card">
+      <a href="assets/images/design-chat.png" target="_blank"><img src="assets/images/design-chat.png" alt="Chat dizayni"></a>
+      <div><h2>04 · Muallif bilan suhbat</h2><small>Suhbatlar ro'yxati, xabarlar, kitob ma'lumoti va muallif profili.</small></div>
+    </article>
+  </main>
+</body>
+</html>

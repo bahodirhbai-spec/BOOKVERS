@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kutubxona — BOOKVERSE</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('bv_theme')||'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/library.css">
+</head>
+<body data-page="library">
+  <div data-bv-navbar></div>
+  <main class="container" style="padding:36px 0 60px">
+    <div class="library-head">
+      <div><span class="eyebrow" data-i18n="library.eyebrow">Kutubxona</span><h1 data-i18n="library.title">Kitoblarni kashf eting</h1><p data-i18n="library.subtitle">Qidirish, filtrlash va o'zingizga yoqqan kitobni toping</p></div>
+      <form class="library-search" id="librarySearchForm">
+        <input type="search" name="q" data-i18n-placeholder="library.searchPlaceholder" placeholder="Kitob yoki muallif nomi..." aria-label="Kitob qidirish">
+        <button class="btn btn-primary btn-sm" type="submit" data-i18n="nav.search">Qidirish</button>
+      </form>
+    </div>
+
+    <div class="filter-panel">
+      <div class="filter-row">
+        <span class="filter-label" data-i18n="library.category">Kategoriya</span>
+        <div class="chip-row" id="libraryCategories">
+          <span class="skeleton" style="width:90px;height:32px;border-radius:99px"></span>
+          <span class="skeleton" style="width:110px;height:32px;border-radius:99px"></span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label" data-i18n="library.author">Muallif</span>
+        <input class="input" id="authorFilter" type="text" data-i18n-placeholder="library.authorPlaceholder" placeholder="Muallif nomi bo'yicha filtrlash" style="max-width:280px">
+        <span class="filter-label" style="margin-left:auto" data-i18n="library.sort">Tartiblash</span>
+        <select id="librarySort">
+          <option value="newest" data-i18n="library.sortNewest">Eng yangilari</option>
+          <option value="popular" data-i18n="library.sortPopular">Eng mashhurlari</option>
+          <option value="title" data-i18n="library.sortTitle">Nom bo'yicha (A–Z)</option>
+        </select>
+      </div>
+      <div class="filter-row active-filters" id="activeFilters" hidden></div>
+    </div>
+
+    <div class="results-bar">
+      <span id="resultsCount">Kitoblar yuklanmoqda...</span>
+      <label style="display:flex;align-items:center;gap:8px"><span data-i18n="library.perPage">Sahifada</span>
+        <select id="pageSize">
+          <option value="12">12</option><option value="24">24</option><option value="36">36</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="book-grid" id="libraryGrid">
+      <div class="skeleton skeleton-card"><div class="skeleton-cover"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton skeleton-card"><div class="skeleton-cover"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton skeleton-card"><div class="skeleton-cover"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+      <div class="skeleton skeleton-card"><div class="skeleton-cover"></div><div class="skeleton-lines"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>
+    </div>
+    <div class="pagination" id="libraryPagination"></div>
+  </main>
+  <div data-bv-footer></div>
+  <div id="bv-toasts" class="toast-stack"></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/books.js"></script>
+</body>
+</html>

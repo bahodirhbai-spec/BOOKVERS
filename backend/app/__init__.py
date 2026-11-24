@@ -1,0 +1,1 @@
+"""BOOKVERSE backend application."""

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1020"/><stop offset="1" stop-color="#141a35"/></linearGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1440" height="64" fill="#0d1226"/>
+  <circle cx="40" cy="32" r="12" fill="#f59e0b"/><text x="62" y="38" fill="#fff" font-size="17" font-weight="bold">BOOKVERSE</text>
+  <text x="250" y="38" fill="#e2e8f0" font-size="15">← Kutubxonaga qaytish</text>
+  <text x="620" y="38" fill="#fff" font-size="16">Shamol kitobi</text>
+  <g font-size="14" fill="#cbd5e1">
+    <rect x="900" y="14" width="40" height="36" rx="8" fill="#1e293b"/><text x="913" y="38">A−</text>
+    <rect x="948" y="14" width="40" height="36" rx="8" fill="#1e293b"/><text x="961" y="38">A+</text>
+    <rect x="996" y="14" width="40" height="36" rx="8" fill="#1e293b"/><text x="1007" y="38">☀</text>
+    <rect x="1044" y="14" width="40" height="36" rx="8" fill="#1e293b"/><text x="1056" y="38">⚑</text>
+    <rect x="1092" y="14" width="170" height="36" rx="18" fill="#f59e0b"/><text x="1104" y="38" fill="#1c1917" font-size="13">✉ Muallif bilan chat</text>
+  </g>
+  <!-- left sidebar -->
+  <rect x="0" y="64" width="260" height="836" fill="#0e1428"/>
+  <text x="24" y="110" fill="#f59e0b" font-size="14" font-weight="bold">BOBLAR</text>
+  <rect x="16" y="126" width="228" height="40" rx="8" fill="#312e81"/><text x="30" y="152" fill="#fff" font-size="14">1-bob. Boshlanish</text>
+  <text x="30" y="190" fill="#94a3b8" font-size="14">2-bob. Yo'l</text>
+  <text x="30" y="226" fill="#94a3b8" font-size="14">3-bob. Kutubxona</text>
+  <text x="30" y="262" fill="#94a3b8" font-size="14">4-bob. Shamol izi</text>
+  <text x="24" y="330" fill="#f59e0b" font-size="14" font-weight="bold">XATCHO'PLARIM</text>
+  <rect x="16" y="346" width="228" height="44" rx="8" fill="#1e293b"/><text x="30" y="366" fill="#e2e8f0" font-size="13">42-sahifa</text><text x="30" y="382" fill="#94a3b8" font-size="11">Bu yerga qaytaman</text>
+  <!-- reader page -->
+  <rect x="330" y="96" width="780" height="670" rx="8" fill="#f8fafc"/>
+  <text x="390" y="150" fill="#1e293b" font-size="20" font-weight="bold">1-bob. Boshlanish</text>
+  <g fill="#475569" font-size="14">
+    <text x="390" y="196">Tong yorishganda shahar uyg'onardi. Ko'chalarda odamlar ishlariga shoshilar,</text>
+    <text x="390" y="224">eshiklar oldida esa yangi gazetalar tarqalardi. Kichik kutubxona derazasidan</text>
+    <text x="390" y="252">tushgan quyosh nuri kitoblar ustiga tushib, ularni iliq tusga bo'yardi.</text>
+    <text x="390" y="296">— Bugun yangi kitob keldi, — dedi kutubxonachi. — Uni birinchi bo'lib sen o'qiysan.</text>
+    <text x="390" y="340">Qiz kitobni qo'liga oldi. Muqovasi shamolning izlariga o'xshash chiziqlar</text>
+    <text x="390" y="368">bilan bezatilgan edi. U birinchi sahifani ochdi va o'qishni boshladi.</text>
+    <text x="390" y="412">Har bir satr uni yangi joyga olib borardi. Ba'zi javoblar darhol topilmaydi —</text>
+    <text x="390" y="440">ularni izlashning o'zi ham sayohatning bir qismidir.</text>
+    <text x="390" y="484">Shamol derazani taqillatdi. Qiz ko'tarilib, derazani ochdi. Havo sovuq,</text>
+    <text x="390" y="512">lekin toza edi. U chuqur nafas oldi va yana kitobga qaytdi.</text>
+  </g>
+  <text x="1060" y="756" fill="#64748b" font-size="13">42 / 210</text>
+  <!-- right panel -->
+  <rect x="1150" y="96" width="250" height="300" rx="14" fill="#151b34"/>
+  <rect x="1190" y="126" width="170" height="220" rx="8" fill="#4f46e5"/>
+  <text x="1202" y="240" fill="#fff" font-size="18" text-anchor="middle">Shamol</text>
+  <text x="1202" y="266" fill="#fff" font-size="18" text-anchor="middle">kitobi</text>
+  <text x="1174" y="380" fill="#cbd5e1" font-size="13">Nodir Qoraboyev</text>
+  <rect x="1150" y="416" width="250" height="160" rx="14" fill="#151b34"/>
+  <text x="1174" y="450" fill="#f59e0b" font-size="14" font-weight="bold">O'qish jarayoni</text>
+  <rect x="1174" y="472" width="202" height="10" rx="5" fill="#312e81"/><rect x="1174" y="472" width="60" height="10" rx="5" fill="#f59e0b"/>
+  <text x="1174" y="510" fill="#cbd5e1" font-size="13">20% o'qildi</text>
+  <text x="1174" y="536" fill="#94a3b8" font-size="12">Oxirgi saqlangan: bugun</text>
+  <!-- bottom control bar -->
+  <rect x="330" y="792" width="780" height="72" rx="14" fill="#151b34"/>
+  <rect x="356" y="816" width="44" height="36" rx="8" fill="#312e81"/><text x="370" y="840" fill="#fff">←</text>
+  <rect x="410" y="816" width="44" height="36" rx="8" fill="#312e81"/><text x="424" y="840" fill="#fff">→</text>
+  <rect x="476" y="826" width="460" height="8" rx="4" fill="#312e81"/><circle cx="568" cy="830" r="10" fill="#f59e0b"/>
+  <text x="1040" y="840" fill="#cbd5e1" font-size="14">42 / 210</text>
+</svg>

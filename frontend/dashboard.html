@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panelim — BOOKVERSE</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('bv_theme')||'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body data-page="dashboard">
+  <div data-bv-navbar></div>
+  <main class="container" style="padding:34px 0 60px">
+    <div class="page-head">
+      <div><span class="eyebrow">Shaxsiy panel</span><h1 id="dashGreeting">Panelim</h1><p>Kitoblaringiz, ko'rsatkichlar va so'nggi faoliyat</p></div>
+      <a class="btn btn-primary" href="add-book.html">+ Yangi kitob</a>
+    </div>
+    <div class="stat-grid" id="dashStats">
+      <div class="skeleton" style="height:96px"></div><div class="skeleton" style="height:96px"></div>
+      <div class="skeleton" style="height:96px"></div><div class="skeleton" style="height:96px"></div>
+    </div>
+    <div class="dash-grid">
+      <div>
+        <div class="panel">
+          <div class="panel-head"><h2>Mening kitoblarim</h2><a class="btn btn-ghost btn-sm" href="library.html">Kutubxonaga o'tish →</a></div>
+          <div class="table-wrap" id="dashBooks"><div class="skeleton" style="height:180px"></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="panel-head"><h3>Faoliyat</h3><span class="badge-pill">So'nggi voqealar</span></div>
+          <div id="dashActivity"><div class="skeleton" style="height:100px"></div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Tez havolalar</h3></div>
+          <div class="quick-links">
+            <a href="profile.html">👤 Profilimni tahrirlash</a>
+            <a href="library.html">🔍 Kitoblar qidirish</a>
+            <a href="chat.html">💬 Xabarlarim</a>
+            <a href="add-book.html">📚 Yangi kitob qo'shish</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="editBookModal" hidden>
+    <div class="modal-card">
+      <div class="panel-head"><h2>Kitobni tahrirlash</h2><button class="icon-btn" type="button" data-close-edit aria-label="Yopish">×</button></div>
+      <div class="form-error" id="editBookError"></div>
+      <form id="editBookForm">
+        <input type="hidden" name="id">
+        <div class="field"><label>Nom</label><input name="title" required></div>
+        <div class="field"><label>Tavsif</label><textarea name="description" rows="4"></textarea></div>
+        <div class="form-row">
+          <div class="field"><label>Muallif</label><input name="author_name"></div>
+          <div class="field"><label>Til</label><input name="language"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Yil</label><input name="year" type="number"></div>
+          <div class="field"><label>Narxi</label><input name="price" type="number" step="0.01" min="0"></div>
+        </div>
+        <div class="field"><label>Litsenziya</label><input name="license"></div>
+        <div class="form-row">
+          <div class="field"><label>Holati</label><select name="status"><option value="published">Nashr etilgan</option><option value="draft">Qoralama</option><option value="hidden">Yashirin</option></select></div>
+          <div class="field"><label>&nbsp;</label><label class="switch-line"><input type="checkbox" name="is_free"> Bepul</label></div>
+        </div>
+        <div class="field"><label>Kategoriyalar</label><div class="checkbox-grid" id="editBookCategories"></div></div>
+        <div style="display:flex;gap:10px;margin-top:8px"><button class="btn btn-primary" type="submit">Saqlash</button><button class="btn btn-ghost" type="button" data-close-edit>Bekor qilish</button></div>
+      </form>
+    </div>
+  </div>
+  <div data-bv-footer></div>
+  <div id="bv-toasts" class="toast-stack"></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

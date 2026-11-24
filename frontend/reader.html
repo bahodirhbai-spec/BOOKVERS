@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kitob o'quvchi — BOOKVERSE</title>
+  <link rel="icon" href="assets/images/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+  <script>(function(){try{var t=localStorage.getItem('bv_theme')||'dark';document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/reader.css">
+</head>
+<body data-page="reader">
+  <div data-bv-navbar></div>
+  <main class="reader-page">
+    <div id="readerRoot">
+      <div class="reader-loading"><span class="spinner"></span><span>Kitob yuklanmoqda...</span></div>
+    </div>
+  </main>
+  <div data-bv-footer></div>
+  <div id="bv-toasts" class="toast-stack"></div>
+  <script src="js/i18n.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/reader.js"></script>
+</body>
+</html>
