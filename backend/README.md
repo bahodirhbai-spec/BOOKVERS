@@ -68,7 +68,9 @@ O'zingiz ham `Ro'yxatdan o'tish` sahifasidan akkaunt ochishingiz mumkin.
 - Suhbat boshida **Bloklash / Blokdan chiqarish** tugmasi bor. Bloklangan foydalanuvchilar
   ro'yxati chap paneldagi 🚫 tugmasida. Bloklash ikki tomonlama xabar yuborishni to'xtatadi;
   blokdan chiqarganda yana yozish mumkin.
-- Har bir suhbatda 🗑 tugmasi bor: suhbat **faqat o'zingiz uchun** o'chiriladi, ikkinchi
+- Suhbatlar ro'yxatidagi har bir qatorda ham 🗑 (o'chirish) va 🚫/✅ (bloklash /
+  blokdan chiqarish) tugmalari bor — suhbat ichiga kirmasdan ham ishlatish mumkin.
+  Suhbat ichida 🗑 tugmasi bor: suhbat **faqat o'zingiz uchun** o'chiriladi, ikkinchi
   tomonning suhbati saqlanib qoladi. Bloklangan holatda ham o'chirish ishlaydi. Yangi xabar
   yuborilsa (yoki qayta yozish boshlansa) suhbat ikki tomonda ham qayta ochiladi.
 - Suhbatlar ro'yxatida `blocked_by_me` / `blocked_by_other` bayroqlari va o'qilmagan

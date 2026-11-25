@@ -90,6 +90,13 @@
           '<small>' + (c.blocked_by_me ? '🚫 ' : '') + esc(c.last_message || 'Xabar yo\'q') + '</small></span>' +
         (unread ? '<span class="badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') +
         '<small style="color:var(--text-muted);font-size:10px">' + esc(BVApi.formatDate(c.updated_at).split(' ')[0]) + '</small>' +
+        '<span class="conv-actions">' +
+          '<button class="btn btn-ghost btn-sm conv-action" type="button" data-conv-delete="' + esc(c.id) +
+            '" title="' + esc(t('deleteChat')) + '">🗑</button>' +
+          '<button class="btn btn-ghost btn-sm conv-action' + (c.blocked_by_me ? ' blocked' : '') +
+            '" type="button" data-conv-block="' + esc(c.id) + '" title="' +
+            esc(c.blocked_by_me ? t('unblock') : t('block')) + '">' + (c.blocked_by_me ? '✅' : '🚫') + '</button>' +
+        '</span>' +
       '</div>';
     }).join('');
   }
@@ -108,6 +115,18 @@
       '</section></div>';
     renderConversationList();
     root.querySelector('#convList').addEventListener('click', function (e) {
+      var delBtn = e.target.closest('[data-conv-delete]');
+      if (delBtn) {
+        var dc = convOf(delBtn.getAttribute('data-conv-delete'));
+        if (dc) deleteChat(dc);
+        return;
+      }
+      var blockBtn = e.target.closest('[data-conv-block]');
+      if (blockBtn) {
+        var bc = convOf(blockBtn.getAttribute('data-conv-block'));
+        if (bc) toggleBlock(bc);
+        return;
+      }
       var item = e.target.closest('[data-conv]');
       if (item) selectConversation(item.getAttribute('data-conv'));
     });
@@ -280,7 +299,7 @@
         conv.blocked_by_me = true;
         BVApi.showToast(t('blockedToast'));
       }
-      renderThread(conv);
+      if (String(state.activeId) === String(conv.id) && state.view === 'thread') renderThread(conv);
       renderConversationList();
     } catch (e) { BVApi.showToast(e.message, 'error'); }
   }
@@ -292,11 +311,14 @@
       state.conversations = state.conversations.filter(function (c) {
         return String(c.id) !== String(conv.id);
       });
-      state.activeId = null;
-      state.messages = [];
+      var wasActive = String(state.activeId) === String(conv.id);
+      if (wasActive) {
+        state.activeId = null;
+        state.messages = [];
+      }
       renderConversationList();
       var panel = root && root.querySelector('#conversationPanel');
-      if (panel) {
+      if (wasActive && panel) {
         panel.innerHTML = '<div class="chat-empty"><div><div class="big-icon">🗑️</div><strong>' +
           esc(t('deletedToast')) + '</strong></div></div>';
       }
