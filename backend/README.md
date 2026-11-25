@@ -68,9 +68,13 @@ O'zingiz ham `Ro'yxatdan o'tish` sahifasidan akkaunt ochishingiz mumkin.
 - Suhbat boshida **Bloklash / Blokdan chiqarish** tugmasi bor. Bloklangan foydalanuvchilar
   ro'yxati chap paneldagi 🚫 tugmasida. Bloklash ikki tomonlama xabar yuborishni to'xtatadi;
   blokdan chiqarganda yana yozish mumkin.
+- Har bir suhbatda 🗑 tugmasi bor: suhbat **faqat o'zingiz uchun** o'chiriladi, ikkinchi
+  tomonning suhbati saqlanib qoladi. Bloklangan holatda ham o'chirish ishlaydi. Yangi xabar
+  yuborilsa (yoki qayta yozish boshlansa) suhbat ikki tomonda ham qayta ochiladi.
 - Suhbatlar ro'yxatida `blocked_by_me` / `blocked_by_other` bayroqlari va o'qilmagan
   xabarlar soni ko'rinadi. Xabar yuborish HTTP yoki WebSocket orqali bo'lishidan qat'i
-  nazar, qabul qiluvchiga real vaqtda yetkaziladi.
+  nazar, qabul qiluvchiga real vaqtda yetkaziladi. Yuqoridagi barcha imkoniyatlar
+  **ikki tarafdagi foydalanuvchilar uchun ham** bir xil ishlaydi.
 
 ## Testlar
 
@@ -136,7 +140,7 @@ frontend/
 | Sevimlilar | `GET /favorites`, `POST /books/{id}/favorite` |
 | O'qish | `GET/PUT /reader/progress/{id}`, `POST /books/{id}/bookmarks`, `GET /files/{id}/raw` |
 | Baho | `GET/POST /books/{id}/reviews` |
-| Chat | `GET/POST /conversations`, `GET/POST /conversations/{id}/messages`, `POST /conversations/{id}/read`, `WS /ws` (`message`, `read`, `presence`, `ping`) |
+| Chat | `GET/POST /conversations`, `DELETE /conversations/{id}` (faqat o'zim uchun), `GET/POST /conversations/{id}/messages`, `POST /conversations/{id}/read`, `POST /users/{id}/block`, `DELETE /users/{id}/block`, `GET /users/me/blocked`, `WS /ws` (`message`, `read`, `presence`, `ping`) |
 | Bildirishnoma | `GET /notifications`, `POST /notifications/read` |
 | Dashboard | `GET /dashboard/stats`, `GET /dashboard/activity` |
 | Admin | `GET /admin/users`, `GET /admin/books`, `POST /admin/books/{id}/moderate`, `GET /admin/reports` |
@@ -160,7 +164,9 @@ Jadvallar: users, categories, books, book_categories, book_images, book_files,
 favorites, bookmarks, reading_progress, reviews, conversations, messages,
 notifications, follows, reports, **blocked_users**.
 `0002_chat_status` migratsiyasi `messages.read_at` ustunini va `blocked_users`
-jadvallarini qo'shadi (mavjud bo'lsa o'tkazib yuboradi).
+jadvallarini, `0003_conversation_delete` migratsiyasi esa `conversations` jadvaliga
+`hidden_for_participant1` / `hidden_for_participant2` ustunlarini qo'shadi (mavjud
+bo'lsa o'tkazib yuboradi). Ikkalasi ham mavjud bazada xavfsiz ishlaydi.
 
 ## Xavfsizlik
 - Parollar Argon2 bilan xeshlangan, JWT httpOnly cookie da saqlanadi.

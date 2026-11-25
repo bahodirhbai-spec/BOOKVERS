@@ -28,6 +28,9 @@ class Conversation(Base):
     )
     created_at: Mapped[datetime] = mapped_column(default=_now)
     updated_at: Mapped[datetime] = mapped_column(default=_now, onupdate=_now)
+    # Per-side deletion: each participant can hide the chat without affecting the other.
+    hidden_for_participant1: Mapped[bool] = mapped_column(Boolean, default=False)
+    hidden_for_participant2: Mapped[bool] = mapped_column(Boolean, default=False)
 
     book: Mapped["Book"] = relationship("Book", back_populates="conversations")
     participant1: Mapped["User"] = relationship(

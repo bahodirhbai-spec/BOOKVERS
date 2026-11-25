@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Conversation, Message, User
@@ -12,6 +12,14 @@ from app.services.connection_manager import manager
 
 def other_participant(conversation: Conversation, user: User) -> User:
     return conversation.participant2 if conversation.participant1_id == user.id else conversation.participant1
+
+
+def hidden_for(conversation: Conversation, user_id: int) -> bool:
+    if conversation.participant1_id == user_id:
+        return bool(conversation.hidden_for_participant1)
+    if conversation.participant2_id == user_id:
+        return bool(conversation.hidden_for_participant2)
+    return False
 
 
 def unread_count(db: Session, conversation_id: int, user_id: int) -> int:
@@ -67,8 +75,8 @@ def get_conversation(db: Session, conversation_id: int, user: User) -> Conversat
             or_(Conversation.participant1_id == user.id, Conversation.participant2_id == user.id),
         )
     )
-    if not conversation:
-        raise HTTPException(404, "Suhbat topilmadi")
+    if not conversation or hidden_for(conversation, user.id):
+        raise HTTPException(404, "Suhbat topilmadi yoki o'chirilgan")
     return conversation
 
 
@@ -97,6 +105,11 @@ def get_or_create_conversation(db: Session, book_id: int, user: User) -> Convers
         db.add(conversation)
         db.commit()
         db.refresh(conversation)
+    elif conversation.hidden_for_participant1 or conversation.hidden_for_participant2:
+        # Starting a chat again reopens it for both sides.
+        conversation.hidden_for_participant1 = False
+        conversation.hidden_for_participant2 = False
+        db.commit()
     return conversation
 
 
@@ -111,6 +124,9 @@ async def create_message(db: Session, conversation: Conversation, user: User,
 
     message = Message(conversation_id=conversation.id, sender_id=user.id, text=text)
     db.add(message)
+    # Any new message reopens a chat that either side had deleted.
+    conversation.hidden_for_participant1 = False
+    conversation.hidden_for_participant2 = False
     # Incoming messages stay unread until the recipient explicitly opens the chat.
     conversation.updated_at = datetime.now(timezone.utc)
     db.commit()
@@ -155,10 +171,27 @@ async def mark_read(db: Session, conversation: Conversation, user: User) -> dict
     return {"message_ids": ids, "sender_ids": senders, "read_at": now}
 
 
+def delete_conversation(db: Session, conversation: Conversation, user: User) -> None:
+    """Hide the chat for the current user only; the other side keeps it."""
+    if conversation.participant1_id == user.id:
+        conversation.hidden_for_participant1 = True
+    else:
+        conversation.hidden_for_participant2 = True
+    db.commit()
+
+
 def list_conversations(db: Session, user: User) -> list[ConversationOut]:
     conversations = db.scalars(
         select(Conversation)
-        .where(or_(Conversation.participant1_id == user.id, Conversation.participant2_id == user.id))
+        .where(
+            or_(Conversation.participant1_id == user.id, Conversation.participant2_id == user.id),
+            or_(
+                and_(Conversation.participant1_id == user.id,
+                     Conversation.hidden_for_participant1.is_(False)),
+                and_(Conversation.participant2_id == user.id,
+                     Conversation.hidden_for_participant2.is_(False)),
+            ),
+        )
         .order_by(Conversation.updated_at.desc())
     ).all()
     return [conversation_to_out(db, c, user) for c in conversations]

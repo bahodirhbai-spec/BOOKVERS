@@ -68,6 +68,15 @@ async def mark_read(conversation_id: int, db: Session = Depends(get_db),
     return {"message": "O'qilgan deb belgilandi"}
 
 
+@router.delete("/conversations/{conversation_id}", response_model=MessageResponse)
+def delete_conversation(conversation_id: int, db: Session = Depends(get_db),
+                        user: User = Depends(get_current_user)):
+    """Delete the chat for me only (works blocked or unblocked)."""
+    conversation = chat_service.get_conversation(db, conversation_id, user)
+    chat_service.delete_conversation(db, conversation, user)
+    return {"message": "Suhbat o'chirildi"}
+
+
 @router.websocket("/ws")
 async def websocket_chat(websocket: WebSocket, token: str | None = None):
     token = token or websocket.cookies.get(COOKIE_NAME)

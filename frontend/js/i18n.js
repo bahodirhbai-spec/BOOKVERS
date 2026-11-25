@@ -171,6 +171,9 @@
     'chat.start': { uz: 'Suhbatni boshlash', en: 'Start conversation', ru: 'Начать диалог' },
     'chat.viewBook': { uz: "Kitobni ko'rish", en: 'View book', ru: 'Открыть книгу' },
     'chat.back': { uz: 'Orqaga', en: 'Back', ru: 'Назад' },
+    'chat.deleteChat': { uz: 'Suhbatni o\'chirish', en: 'Delete chat', ru: 'Удалить чат' },
+    'chat.deleteConfirm': { uz: 'Bu suhbat faqat siz uchun o\'chiriladi. Davom etilsinmi?', en: 'This chat will be deleted only for you. Continue?', ru: 'Чат будет удалён только для вас. Продолжить?' },
+    'chat.deletedToast': { uz: 'Suhbat o\'chirildi', en: 'Chat deleted', ru: 'Чат удалён' },
 
     'continue.click': { uz: 'Davom etish uchun bosing', en: 'Tap to continue', ru: 'Нажмите, чтобы продолжить' },
     'continue.read': { uz: 'o\'qilgan', en: 'read', ru: 'прочитано' },

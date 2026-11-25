@@ -166,6 +166,8 @@ CREATE TABLE conversations (
 	participant2_id INTEGER NOT NULL, 
 	created_at DATETIME NOT NULL, 
 	updated_at DATETIME NOT NULL, 
+	hidden_for_participant1 BOOLEAN NOT NULL DEFAULT 0,
+	hidden_for_participant2 BOOLEAN NOT NULL DEFAULT 0,
 	PRIMARY KEY (id), 
 	CONSTRAINT uq_conversation_participants UNIQUE (book_id, participant1_id, participant2_id), 
 	FOREIGN KEY(book_id) REFERENCES books (id) ON DELETE CASCADE, 

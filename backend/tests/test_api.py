@@ -235,3 +235,81 @@ def test_block_and_unblock(client, book, author):
     assert client.get("/api/v1/users/blocks").json() == []
     assert client.post(f"/api/v1/conversations/{cid}/messages",
                        json={"text": "Blokdan keyin"}).status_code == 201
+
+
+def _reader_author_conversation_id(client, book):
+    login(client, "reader@example.com")
+    conversations = client.get("/api/v1/conversations").json()
+    for c in conversations:
+        if c["other_user"]["username"] == "testauthor" and c["book"]["id"] == book["id"]:
+            return c["id"]
+    response = client.post("/api/v1/conversations", json={
+        "book_id": book["id"], "message": "Sinov suhbati"
+    })
+    assert response.status_code == 201, response.text
+    return response.json()["id"]
+
+
+def test_read_receipts_both_directions(client, book, author):
+    """Both sides get ✓/✓✓ behaviour for the messages *they* send."""
+    cid = _reader_author_conversation_id(client, book)
+
+    # Author -> reader
+    login(client, "author@example.com")
+    first = client.post(f"/api/v1/conversations/{cid}/messages",
+                        json={"text": "Muallifdan xabar"}).json()
+    assert first["is_read"] is False
+    login(client, "reader@example.com")
+    with client.websocket_connect("/api/v1/ws") as ws:
+        assert ws.receive_json()["type"] == "connected"
+        assert client.post(f"/api/v1/conversations/{cid}/read").status_code == 200
+        event = ws.receive_json()
+        assert event["type"] == "read" and first["id"] in event["message_ids"]
+    login(client, "author@example.com")
+    first_now = next(m for m in client.get(f"/api/v1/conversations/{cid}/messages").json()
+                     if m["id"] == first["id"])
+    assert first_now["is_read"] is True and first_now["read_at"] is not None
+
+    # Reader -> author
+    login(client, "reader@example.com")
+    second = client.post(f"/api/v1/conversations/{cid}/messages",
+                         json={"text": "Kitobxondan xabar"}).json()
+    assert second["is_read"] is False
+    login(client, "author@example.com")
+    with client.websocket_connect("/api/v1/ws") as ws:
+        assert ws.receive_json()["type"] == "connected"
+        assert client.post(f"/api/v1/conversations/{cid}/read").status_code == 200
+        event = ws.receive_json()
+        assert event["type"] == "read" and second["id"] in event["message_ids"]
+    login(client, "reader@example.com")
+    second_now = next(m for m in client.get(f"/api/v1/conversations/{cid}/messages").json()
+                      if m["id"] == second["id"])
+    assert second_now["is_read"] is True and second_now["read_at"] is not None
+
+
+def test_delete_conversation_per_user(client, book, author):
+    """Deleting is independent for each side; a new message reopens it."""
+    cid = _reader_author_conversation_id(client, book)
+
+    login(client, "reader@example.com")
+    assert client.delete(f"/api/v1/conversations/{cid}").status_code == 200
+    assert cid not in [c["id"] for c in client.get("/api/v1/conversations").json()]
+    assert client.get(f"/api/v1/conversations/{cid}/messages").status_code == 404
+
+    # The other participant still has the chat.
+    login(client, "author@example.com")
+    assert cid in [c["id"] for c in client.get("/api/v1/conversations").json()]
+    assert client.get(f"/api/v1/conversations/{cid}/messages").status_code == 200
+
+    # A new message reopens it for both sides.
+    assert client.post(f"/api/v1/conversations/{cid}/messages",
+                       json={"text": "Qaytadan ochaman"}).status_code == 201
+    login(client, "reader@example.com")
+    assert cid in [c["id"] for c in client.get("/api/v1/conversations").json()]
+
+    # Deleting also works while the user is blocked.
+    login(client, "reader@example.com")
+    assert client.post(f"/api/v1/users/{author['id']}/block").status_code == 200
+    assert client.delete(f"/api/v1/conversations/{cid}").status_code == 200
+    assert cid not in [c["id"] for c in client.get("/api/v1/conversations").json()]
+    assert client.delete(f"/api/v1/users/{author['id']}/block").status_code == 200

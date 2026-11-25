@@ -166,6 +166,7 @@
         '<span class="thread-info"><strong>' + esc(convTitle(conv)) + '</strong>' +
           '<span id="threadStatus">' + presenceHTML(other) + '</span>' +
           '<small class="thread-book">📖 ' + esc((conv.book && conv.book.title) || 'Kitob') + '</small></span>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-delete-chat title="' + esc(t('deleteChat')) + '">🗑</button>' +
         '<button class="btn btn-ghost btn-sm" type="button" data-block-toggle title="' + esc(blockLabel) + '">' + esc(blockLabel) + '</button>' +
         '<a class="btn btn-ghost btn-sm" href="book-details.html?slug=' +
           encodeURIComponent((conv.book && (conv.book.slug || conv.book.id)) || '') + '">' + esc(t('viewBook')) + '</a>' +
@@ -177,6 +178,8 @@
     body.scrollTop = body.scrollHeight;
     var toggle = panel.querySelector('[data-block-toggle]');
     if (toggle) toggle.addEventListener('click', function () { toggleBlock(conv); });
+    var deleteBtn = panel.querySelector('[data-delete-chat]');
+    if (deleteBtn) deleteBtn.addEventListener('click', function () { deleteChat(conv); });
     var form = panel.querySelector('#chatComposer');
     if (form) form.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -279,6 +282,25 @@
       }
       renderThread(conv);
       renderConversationList();
+    } catch (e) { BVApi.showToast(e.message, 'error'); }
+  }
+
+  async function deleteChat(conv) {
+    if (!window.confirm(t('deleteConfirm'))) return;
+    try {
+      await BVApi.del('/conversations/' + encodeURIComponent(conv.id));
+      state.conversations = state.conversations.filter(function (c) {
+        return String(c.id) !== String(conv.id);
+      });
+      state.activeId = null;
+      state.messages = [];
+      renderConversationList();
+      var panel = root && root.querySelector('#conversationPanel');
+      if (panel) {
+        panel.innerHTML = '<div class="chat-empty"><div><div class="big-icon">🗑️</div><strong>' +
+          esc(t('deletedToast')) + '</strong></div></div>';
+      }
+      BVApi.showToast(t('deletedToast'));
     } catch (e) { BVApi.showToast(e.message, 'error'); }
   }
 
