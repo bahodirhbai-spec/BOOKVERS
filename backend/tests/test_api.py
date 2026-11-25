@@ -313,3 +313,13 @@ def test_delete_conversation_per_user(client, book, author):
     assert client.delete(f"/api/v1/conversations/{cid}").status_code == 200
     assert cid not in [c["id"] for c in client.get("/api/v1/conversations").json()]
     assert client.delete(f"/api/v1/users/{author['id']}/block").status_code == 200
+
+
+def test_login_by_username(client):
+    """Users can log in with either email or username ('kod')."""
+    response = client.post("/api/v1/auth/login", json={
+        "email": "testreader", "password": "Password123"
+    })
+    assert response.status_code == 200, response.text
+    assert client.get("/api/v1/auth/me").json()["username"] == "testreader"
+    login(client, "reader@example.com")

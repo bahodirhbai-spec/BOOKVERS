@@ -235,6 +235,9 @@ p { margin: 0 0 1em; }
 .auth-card { width: min(460px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 34px; box-shadow: var(--shadow); }
 .auth-card h1 { font-size: 30px; margin-bottom: 4px; }
 .auth-card .auth-sub { color: var(--text-muted); font-size: 13.5px; margin-bottom: 24px; }
+.auth-notice { background: var(--primary-soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; margin-bottom: 14px; }
+.auth-notice[hidden] { display: none; }
+.auth-notice .btn { margin-left: 6px; padding: 4px 10px; font-size: 12px; }
 .auth-alt { text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-muted); }
 .auth-alt a { color: var(--primary); font-weight: 700; }
 .auth-benefits { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }

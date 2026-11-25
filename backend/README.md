@@ -36,6 +36,10 @@ haqiqiy kitoblarni ko'rsatadi. Shuning uchun dastlab kutubxonda 0 ta kitob bo'la
 Parollar manba kodida yo'q — faqat `.env` faylida saqlanadi. `test.py` ham
 shu fayldan `TEST_EMAIL` / `TEST_PASSWORD` orqali oladi.
 
+Kirishda **email yoki foydalanuvchi nomi (username)** ishlatiladi. Agar allaqachon
+kiringan bo'lsangiz, `login.html` sahifasida "Siz allaqachon ... sifatida kiringansiz"
+xabari va **Chiqish** tugmasi chiqadi — boshqa akkaunt bilan kirish uchun avval chiqing.
+
 O'zingiz ham `Ro'yxatdan o'tish` sahifasidan akkaunt ochishingiz mumkin.
 
 ## Til va kategoriyalar

@@ -1,5 +1,5 @@
 from fastapi import HTTPException, Response, status
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -36,10 +36,17 @@ def create_user(db: Session, data: RegisterIn) -> User:
     return user
 
 
-def authenticate_user(db: Session, email: str, password: str) -> User:
-    user = db.scalar(select(User).where(User.email == email.lower().strip()))
+def authenticate_user(db: Session, login: str, password: str) -> User:
+    """Log in with either the email address or the username."""
+    value = login.strip()
+    user = db.scalar(
+        select(User).where(or_(User.email == value.lower(), User.username == value))
+    )
     if not user or not user.is_active or not verify_password(password, user.hashed_password):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Email yoki parol noto'g'ri")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Email/foydalanuvchi nomi yoki parol noto'g'ri",
+        )
     return user
 
 

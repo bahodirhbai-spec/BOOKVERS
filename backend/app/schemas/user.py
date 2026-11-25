@@ -27,7 +27,8 @@ class RegisterIn(BaseModel):
 
 
 class LoginIn(BaseModel):
-    email: EmailStr
+    # Accept either the email address or the username ("login").
+    email: str = Field(min_length=1, max_length=254)
     password: str
 
 

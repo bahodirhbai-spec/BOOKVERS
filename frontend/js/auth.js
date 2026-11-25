@@ -201,6 +201,20 @@
     }
   }
 
+  function renderLoginNotice() {
+    var notice = document.getElementById('loginAlready');
+    if (!notice) return;
+    if (!user) { notice.hidden = true; return; }
+    notice.hidden = false;
+    var name = notice.querySelector('[data-login-name]');
+    if (name) name.textContent = user.username || user.full_name || user.email || 'account';
+    var btn = notice.querySelector('[data-login-logout]');
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () { logout(); });
+    }
+  }
+
   function requireAuth(next) {
     if (user) return true;
     var target = next || location.pathname.split('/').pop() + location.search;
@@ -377,7 +391,7 @@
     started = true;
     renderShell();
     bindAuthForms();
-    refreshUser().then(function () { readyResolve(currentUser()); });
+    refreshUser().then(function () { renderLoginNotice(); readyResolve(currentUser()); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
