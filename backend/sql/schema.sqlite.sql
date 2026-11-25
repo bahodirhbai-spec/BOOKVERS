@@ -246,6 +246,7 @@ CREATE TABLE messages (
 	sender_id INTEGER NOT NULL, 
 	text TEXT NOT NULL, 
 	is_read BOOLEAN NOT NULL, 
+	read_at DATETIME, 
 	created_at DATETIME NOT NULL, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(conversation_id) REFERENCES conversations (id) ON DELETE CASCADE, 
@@ -258,3 +259,18 @@ CREATE INDEX ix_messages_conversation_id ON messages (conversation_id);
 CREATE INDEX ix_messages_created_at ON messages (created_at);
 
 CREATE INDEX ix_messages_sender_id ON messages (sender_id);
+
+CREATE TABLE blocked_users (
+	id INTEGER NOT NULL, 
+	blocker_id INTEGER NOT NULL, 
+	blocked_id INTEGER NOT NULL, 
+	created_at DATETIME NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(blocker_id) REFERENCES users (id) ON DELETE CASCADE, 
+	FOREIGN KEY(blocked_id) REFERENCES users (id) ON DELETE CASCADE, 
+	CONSTRAINT uq_blocked_users_pair UNIQUE (blocker_id, blocked_id)
+);
+
+CREATE INDEX ix_blocked_users_blocker_id ON blocked_users (blocker_id);
+
+CREATE INDEX ix_blocked_users_blocked_id ON blocked_users (blocked_id);

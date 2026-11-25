@@ -14,6 +14,9 @@ class ConversationOut(BaseModel):
     last_message: str = ""
     unread_count: int = 0
     updated_at: datetime
+    # Blocking state from the current user's point of view.
+    blocked_by_me: bool = False
+    blocked_by_other: bool = False
 
 
 class MessageIn(BaseModel):
@@ -28,6 +31,7 @@ class MessageOut(BaseModel):
     sender_id: int
     text: str
     is_read: bool
+    read_at: datetime | None = None
     created_at: datetime
     sender: AuthorOut | None = None
 
@@ -35,6 +39,18 @@ class MessageOut(BaseModel):
 class ConversationStartIn(BaseModel):
     book_id: int
     message: str = "Assalomu alaykum! Kitobingiz haqida suhbatlashishni xohlardim."
+
+
+class BlockedUserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    full_name: str | None = None
+    avatar_url: str | None = None
+    is_online: bool = False
+    last_seen: datetime | None = None
+    blocked_at: datetime | None = None
 
 
 class NotificationOut(BaseModel):

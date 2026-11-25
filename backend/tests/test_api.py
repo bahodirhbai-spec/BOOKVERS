@@ -170,3 +170,68 @@ def test_websocket_message(client, book):
         ws.send_json({"type": "message", "conversation_id": cid, "text": "Real vaqt xabari"})
         data = ws.receive_json()
         assert data["type"] in ("message_sent", "message")
+
+
+def test_read_receipts_and_presence(client, book, author):
+    # A freshly sent message starts unread, without a read timestamp.
+    login(client, "reader@example.com")
+    cid = next(c["id"] for c in client.get("/api/v1/conversations").json()
+               if c["other_user"]["username"] == "testauthor")
+    sent = client.post(f"/api/v1/conversations/{cid}/messages",
+                       json={"text": "O'qilishini tekshiraman"}).json()
+    assert sent["is_read"] is False
+    assert sent["read_at"] is None
+
+    # The recipient gets an exact presence payload in conversation lists.
+    login(client, "author@example.com")
+    conv = next(c for c in client.get("/api/v1/conversations").json() if c["id"] == cid)
+    assert "last_seen" in conv["other_user"]
+    assert conv["other_user"]["last_seen"] is not None
+    assert conv["other_user"]["is_online"] is False
+    assert "blocked_by_me" in conv and "blocked_by_other" in conv
+
+    # Opening the chat marks it read and notifies the sender over the socket.
+    with client.websocket_connect("/api/v1/ws") as ws:
+        assert ws.receive_json()["type"] == "connected"
+        assert client.post(f"/api/v1/conversations/{cid}/read").status_code == 200
+        event = ws.receive_json()
+        assert event["type"] == "read"
+        assert event["conversation_id"] == cid
+        assert sent["id"] in event["message_ids"]
+
+    login(client, "reader@example.com")
+    updated = next(m for m in client.get(f"/api/v1/conversations/{cid}/messages").json()
+                   if m["id"] == sent["id"])
+    assert updated["is_read"] is True
+    assert updated["read_at"] is not None
+
+
+def test_block_and_unblock(client, book, author):
+    author_id = author["id"]
+    login(client, "reader@example.com")
+    assert client.post(f"/api/v1/users/{author_id}/block").json()["blocked"] is True
+    blocked = client.get("/api/v1/users/blocks").json()
+    assert any(u["id"] == author_id for u in blocked)
+
+    cid = next(c["id"] for c in client.get("/api/v1/conversations").json()
+               if c["other_user"]["username"] == "testauthor")
+    conv = next(c for c in client.get("/api/v1/conversations").json() if c["id"] == cid)
+    assert conv["blocked_by_me"] is True
+    # Both directions are stopped while blocked.
+    assert client.post(f"/api/v1/conversations/{cid}/messages",
+                       json={"text": "Blok paytida"}).status_code == 403
+    assert client.post("/api/v1/conversations", json={
+        "book_id": book["id"], "message": "Yana yozaman"
+    }).status_code == 403
+
+    login(client, "author@example.com")
+    conv = next(c for c in client.get("/api/v1/conversations").json() if c["id"] == cid)
+    assert conv["blocked_by_other"] is True
+    assert client.post(f"/api/v1/conversations/{cid}/messages",
+                       json={"text": "Men ham yozolmayman"}).status_code == 403
+
+    login(client, "reader@example.com")
+    assert client.delete(f"/api/v1/users/{author_id}/block").json()["blocked"] is False
+    assert client.get("/api/v1/users/blocks").json() == []
+    assert client.post(f"/api/v1/conversations/{cid}/messages",
+                       json={"text": "Blokdan keyin"}).status_code == 201

@@ -93,6 +93,21 @@
 .typing-indicator { color: var(--text-muted); font-size: 11px; padding: 0 18px 8px; }
 .start-conversation { max-width: 520px; margin: 40px auto; text-align: center; padding: 26px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 
+/* Chat status: online / exact last seen, read receipts, block manager */
+.presence { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+.presence.online { color: #22c55e; font-weight: 600; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); display: inline-block; flex: none; }
+.presence.online .status-dot { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, .16); }
+.conv-item .conv-status { display: block; margin: 2px 0; }
+.thread-info { flex: 1; min-width: 0; }
+.thread-info strong { display: block; font-size: 14px; }
+.thread-head .btn { flex: none; }
+.msg-checks { margin-left: 6px; font-size: 11px; letter-spacing: -2px; color: rgba(255, 255, 255, .8); }
+.msg-checks.read { color: #7dd3fc; }
+.chat-blocked-note { padding: 14px 16px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12.5px; text-align: center; }
+.blocked-panel { display: flex; flex-direction: column; height: 100%; }
+.blocked-body { overflow-y: auto; flex: 1; }
+
 @media (max-width: 960px) {
   .dash-grid, .profile-grid, .add-form-grid { grid-template-columns: 1fr; }
   .chat-layout { grid-template-columns: 250px 1fr; }

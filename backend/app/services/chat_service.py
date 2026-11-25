@@ -1,14 +1,12 @@
-import asyncio
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.models import Conversation, Message, User
-from app.schemas.author import AuthorOut
 from app.schemas.message import ConversationOut, MessageOut
-from app.services import notification_service
+from app.services import block_service, notification_service, presence_service
 from app.services.connection_manager import manager
 
 
@@ -40,10 +38,12 @@ def conversation_to_out(db: Session, conversation: Conversation, user: User) -> 
             "slug": conversation.book.slug,
             "cover_url": conversation.book.cover_url,
         },
-        other_user=AuthorOut.model_validate(other),
+        other_user=presence_service.author_out(other),
         last_message=(last.text[:120] if last else ""),
         unread_count=unread_count(db, conversation.id, user.id),
         updated_at=conversation.updated_at,
+        blocked_by_me=block_service.is_blocked(db, user.id, other.id),
+        blocked_by_other=block_service.is_blocked(db, other.id, user.id),
     )
 
 
@@ -54,8 +54,9 @@ def message_to_out(message: Message) -> MessageOut:
         sender_id=message.sender_id,
         text=message.text,
         is_read=message.is_read,
+        read_at=presence_service.as_utc(message.read_at),
         created_at=message.created_at,
-        sender=AuthorOut.model_validate(message.sender),
+        sender=presence_service.author_out(message.sender),
     )
 
 
@@ -79,6 +80,7 @@ def get_or_create_conversation(db: Session, book_id: int, user: User) -> Convers
         raise HTTPException(404, "Kitob topilmadi")
     if book.owner_id == user.id:
         raise HTTPException(400, "O'z kitobingiz muallifi bilan suhbat ochib bo'lmaydi")
+    block_service.ensure_can_message(db, user.id, book.owner_id)
 
     first, second = sorted((user.id, book.owner_id))
     conversation = db.scalar(
@@ -98,24 +100,22 @@ def get_or_create_conversation(db: Session, book_id: int, user: User) -> Convers
     return conversation
 
 
-def create_message(db: Session, conversation: Conversation, user: User,
-                   text: str) -> MessageOut:
+async def create_message(db: Session, conversation: Conversation, user: User,
+                         text: str) -> MessageOut:
     text = text.strip()
     if not text:
         raise HTTPException(400, "Xabar bo'sh bo'lishi mumkin emas")
 
+    recipient = other_participant(conversation, user)
+    block_service.ensure_can_message(db, user.id, recipient.id)
+
     message = Message(conversation_id=conversation.id, sender_id=user.id, text=text)
     db.add(message)
-    db.execute(
-        Message.__table__.update()
-        .where(Message.conversation_id == conversation.id, Message.sender_id != user.id)
-        .values(is_read=True)
-    )
+    # Incoming messages stay unread until the recipient explicitly opens the chat.
     conversation.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(message)
 
-    recipient = other_participant(conversation, user)
     notification_service.notify(
         db, recipient.id, "message", "Yangi xabar",
         f"{user.full_name or user.username}: {text[:80]}",
@@ -124,25 +124,35 @@ def create_message(db: Session, conversation: Conversation, user: User,
     payload = {
         "type": "message",
         "conversation_id": conversation.id,
-        "message": {
-            "id": message.id,
-            "conversation_id": message.conversation_id,
-            "sender_id": message.sender_id,
-            "text": message.text,
-            "is_read": message.is_read,
-            "created_at": message.created_at.isoformat(),
-            "sender": AuthorOut.model_validate(user).model_dump(mode="json"),
-        },
+        "message": message_to_out(message).model_dump(mode="json"),
     }
-    try:
-        loop = asyncio.get_running_loop()
-        loop.create_task(manager.broadcast([user.id, recipient.id], payload))
-        loop.create_task(notification_service.push(recipient.id, {
-            "title": "Yangi xabar", "text": text[:80], "link": f"/chat.html?c={conversation.id}"
-        }))
-    except RuntimeError:
-        pass  # called from sync context (HTTP); HTTP response is enough
+    await manager.broadcast([user.id, recipient.id], payload)
+    await notification_service.push(recipient.id, {
+        "title": "Yangi xabar", "text": text[:80], "link": f"/chat.html?c={conversation.id}"
+    })
     return message_to_out(message)
+
+
+async def mark_read(db: Session, conversation: Conversation, user: User) -> dict:
+    """Mark incoming messages read and notify their sender(s) in real time."""
+    now = datetime.now(timezone.utc)
+    incoming = db.scalars(
+        select(Message).where(
+            Message.conversation_id == conversation.id,
+            Message.sender_id != user.id,
+            Message.is_read.is_(False),
+        )
+    ).all()
+    ids = [m.id for m in incoming]
+    senders = sorted({m.sender_id for m in incoming})
+    if ids:
+        db.execute(
+            update(Message)
+            .where(Message.id.in_(ids))
+            .values(is_read=True, read_at=now)
+        )
+        db.commit()
+    return {"message_ids": ids, "sender_ids": senders, "read_at": now}
 
 
 def list_conversations(db: Session, user: User) -> list[ConversationOut]:

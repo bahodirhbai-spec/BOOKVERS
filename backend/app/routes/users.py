@@ -7,7 +7,8 @@ from app.database import get_db
 from app.models import Book, Favorite, Follow, User
 from app.routes.deps import get_current_user, optional_user
 from app.schemas.user import UserOut, UserProfileOut, UserUpdateIn
-from app.services import book_service, file_service
+from app.schemas.message import BlockedUserOut
+from app.services import block_service, book_service, file_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -53,6 +54,27 @@ def follow(username: str, db: Session = Depends(get_db),
         following = True
     db.commit()
     return {"following": following}
+
+
+@router.get("/blocks", response_model=list[BlockedUserOut])
+def blocked_users(db: Session = Depends(get_db),
+                  user: User = Depends(get_current_user)):
+    """Users blocked by me — shown in the chat block manager."""
+    return block_service.list_blocked(db, user)
+
+
+@router.post("/{user_id}/block")
+def block_user(user_id: int, db: Session = Depends(get_db),
+               user: User = Depends(get_current_user)):
+    changed = block_service.block(db, user, user_id)
+    return {"blocked": True, "changed": changed}
+
+
+@router.delete("/{user_id}/block")
+def unblock_user(user_id: int, db: Session = Depends(get_db),
+                 user: User = Depends(get_current_user)):
+    changed = block_service.unblock(db, user, user_id)
+    return {"blocked": False, "changed": changed}
 
 
 @router.get("/{username}", response_model=UserProfileOut)

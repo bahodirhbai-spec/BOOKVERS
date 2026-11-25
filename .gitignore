@@ -9,3 +9,4 @@ test-natija.txt
 .env
 .env.*
 !.env.example
+backend/.tunnel-url

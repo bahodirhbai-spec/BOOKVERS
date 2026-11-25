@@ -23,7 +23,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_BASE = "https://animal.tail6cc46f.ts.net"
-DEFAULT_FALLBACK = "https://improved-variation-gained-eden.trycloudflare.com"
+# Quick-tunnel URLs change on every restart; read the current one written by
+# scripts/start-tunnel.sh instead of relying on a stale hardcoded link.
+_TUNNEL_FILE = ROOT / ".tunnel-url"
+DEFAULT_FALLBACK = (
+    _TUNNEL_FILE.read_text(encoding="utf-8").strip()
+    if _TUNNEL_FILE.exists() and _TUNNEL_FILE.read_text(encoding="utf-8").strip()
+    else "https://improved-variation-gained-eden.trycloudflare.com"
+)
 BASE = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else DEFAULT_BASE
 # When only one URL is given, test both HTTP sets against it; otherwise use arg 2.
 FALLBACK = sys.argv[2].rstrip("/") if len(sys.argv) > 2 else (BASE if len(sys.argv) > 1 else DEFAULT_FALLBACK)
@@ -104,6 +111,11 @@ def test_http():
                   "HTTP %s, %s" % (status, headers.get("Content-Type", "")))
 
     print("\n=== Zaxira link: " + FALLBACK + " ===")
+    status, _, _ = http_get(FALLBACK + "/health")
+    if status != 200:
+        # A quick tunnel is best-effort and expires; don't fail the whole suite.
+        skip("Zaxira link (tunnel o'chgan)", "HTTP " + str(status))
+        return
     for path in ("/health", "/", "/api/v1/books"):
         status, _, _ = http_get(FALLBACK + path)
         check("GET " + path, status == 200, "HTTP " + str(status))

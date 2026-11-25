@@ -56,6 +56,22 @@ O'zingiz ham `Ro'yxatdan o'tish` sahifasidan akkaunt ochishingiz mumkin.
 - PDF.js va EPUB.js kutubxonalari `frontend/js/vendor/` ichida mahalliy saqlangan —
   CDN mavjud bo'lmasa ham o'qish ishlaydi.
 
+## Chat: o'qilganlik, online va bloklash
+
+- O'z xabaringiz yonida **✓** (yuborildi) va **✓✓** (o'qildi) ko'rinadi. Qabul qiluvchi
+  suhbatni ochganda `POST /conversations/{id}/read` chaqirilib, `read_at` vaqtni yozadi
+  va yuboruvchiga WebSocket orqali `read` hodisasini yuboradi — belgi darhol yangilanadi.
+- Foydalanuvchi yonida **yashil nuqta + online** yoki **"oxirgi marta ko'rilgan: bugun 14:32"**
+  kabi aniq vaqt ko'rinadi. Online holati faol WebSocket ulanishiga qarab, `last_seen` esa
+  haqiqiy faoliyatda (throttle: 30 s) yangilanadi. Ulanish uzilganda oxirgi vaqt yoziladi
+  va barcha ulangan foydalanuvchilarga `presence` hodisosi tarqatiladi.
+- Suhbat boshida **Bloklash / Blokdan chiqarish** tugmasi bor. Bloklangan foydalanuvchilar
+  ro'yxati chap paneldagi 🚫 tugmasida. Bloklash ikki tomonlama xabar yuborishni to'xtatadi;
+  blokdan chiqarganda yana yozish mumkin.
+- Suhbatlar ro'yxatida `blocked_by_me` / `blocked_by_other` bayroqlari va o'qilmagan
+  xabarlar soni ko'rinadi. Xabar yuborish HTTP yoki WebSocket orqali bo'lishidan qat'i
+  nazar, qabul qiluvchiga real vaqtda yetkaziladi.
+
 ## Testlar
 
 Barcha sinovlar (HTTP/API, 390px mobil brauzer, login, til tugmalari,
@@ -68,7 +84,7 @@ qo'ng'iroqcha, 2 ustunli grid, o'qish tugmasi, PDF va pytest):
 Agar asosiy link ishlamasa, boshqa linkni argument sifatida bering:
 
 ```bash
-./venv/bin/python test.py https://improved-variation-gained-eden.trycloudflare.com
+./venv/bin/python test.py "$(cat backend/.tunnel-url)"
 ```
 
 Faqat API unit testlari:
@@ -115,12 +131,12 @@ frontend/
 | Guruh | Endpointlar |
 |---|---|
 | Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
-| Foydalanuvchi | `GET /users/{username}`, `PUT /users/me`, `POST /users/{username}/follow` |
+| Foydalanuvchi | `GET /users/{username}`, `PUT /users/me`, `POST /users/{username}/follow`, `GET /users/blocks`, `POST/DELETE /users/{id}/block` |
 | Kitoblar | `GET/POST /books`, `GET /books/{slug}`, `PUT/DELETE /books/{id}`, `POST /books/{id}/view` |
 | Sevimlilar | `GET /favorites`, `POST /books/{id}/favorite` |
 | O'qish | `GET/PUT /reader/progress/{id}`, `POST /books/{id}/bookmarks`, `GET /files/{id}/raw` |
 | Baho | `GET/POST /books/{id}/reviews` |
-| Chat | `GET/POST /conversations`, `GET/POST /conversations/{id}/messages`, `WS /ws` |
+| Chat | `GET/POST /conversations`, `GET/POST /conversations/{id}/messages`, `POST /conversations/{id}/read`, `WS /ws` (`message`, `read`, `presence`, `ping`) |
 | Bildirishnoma | `GET /notifications`, `POST /notifications/read` |
 | Dashboard | `GET /dashboard/stats`, `GET /dashboard/activity` |
 | Admin | `GET /admin/users`, `GET /admin/books`, `POST /admin/books/{id}/moderate`, `GET /admin/reports` |
@@ -142,7 +158,9 @@ DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/bookverse
 
 Jadvallar: users, categories, books, book_categories, book_images, book_files,
 favorites, bookmarks, reading_progress, reviews, conversations, messages,
-notifications, follows, reports.
+notifications, follows, reports, **blocked_users**.
+`0002_chat_status` migratsiyasi `messages.read_at` ustunini va `blocked_users`
+jadvallarini qo'shadi (mavjud bo'lsa o'tkazib yuboradi).
 
 ## Xavfsizlik
 - Parollar Argon2 bilan xeshlangan, JWT httpOnly cookie da saqlanadi.
@@ -176,16 +194,18 @@ sudo tailscale funnel --bg --yes http://127.0.0.1:8000   # qayta yoqish
 
 ### 2-zaxira link (Cloudflare quick tunnel) — telefon uchun
 
-Agar `.ts.net` manzili qaysidir mobile tarmoqda ochilmasa, quyidagi linkni ishlating:
-
-**https://improved-variation-gained-eden.trycloudflare.com**
+Agar `.ts.net` manzili qaysidir mobile tarmoqda ochilmasa, zaxira Cloudflare linkini ishlating.
 
 - Istalgan tarmoqda (Wi-Fi yoki mobil internet) ishlaydi, Tailscale akkaunti talab qilmaydi.
-- Link `bookverse-tunnel.service` qayta boshlanganda **o'zgaradi**. Joriy manzilni olish:
+- Link `bookverse-tunnel.service` qayta boshlanganda **o'zgaradi**. Joriy manzil:
 
 ```bash
-journalctl --user -u bookverse-tunnel.service -n 80 --no-pager | grep -o 'https://[^ ]*trycloudflare.com' | tail -1
+cat backend/.tunnel-url
 ```
+
+`scripts/start-tunnel.sh` yangi linkni shu faylga yozadi va `test.py` uni avtomatik o'qiydi.
+Link vaqtincha ishlamasa, `test.py` uni `FAIL` emas, `SKIP` deb belgilaydi (asosiy link
+va barcha funksional sinovlar mustaqil tekshiriladi).
 
 Xizmatni boshqarish:
 

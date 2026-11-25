@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User
 from app.services.auth_service import COOKIE_NAME
+from app.services import presence_service
 from app.utils.security import decode_access_token
 
 bearer = HTTPBearer(auto_error=False)
@@ -34,6 +35,8 @@ def get_current_user(
     user = _user_from_token(token, db)
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Avtorizatsiya talab qilinadi")
+    # Real activity updates the exact "last seen" timestamp (throttled in the service).
+    presence_service.touch(db, user)
     return user
 
 
@@ -43,7 +46,10 @@ def optional_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
 ) -> User | None:
     token = request.cookies.get(COOKIE_NAME) or (credentials.credentials if credentials else None)
-    return _user_from_token(token, db)
+    user = _user_from_token(token, db)
+    if user:
+        presence_service.touch(db, user)
+    return user
 
 
 def require_admin(user: User = Depends(get_current_user)) -> User:
