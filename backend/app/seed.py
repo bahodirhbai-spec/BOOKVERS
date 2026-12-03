@@ -29,18 +29,20 @@ CATEGORIES = [
 ]
 
 
-def seed(db: Session) -> None:
-    if settings.SEED_DEMO and (
-        not settings.DEMO_AUTHOR_PASSWORD or not settings.DEMO_ADMIN_PASSWORD
-    ):
-        raise RuntimeError(
-            "DEMO_AUTHOR_PASSWORD va DEMO_ADMIN_PASSWORD .env faylida bo'lishi shart"
-        )
-
+def seed_categories(db: Session) -> None:
+    """Ensure the reference category list exists (system data)."""
     for name, slug, icon in CATEGORIES:
         if not db.scalar(select(Category).where(Category.slug == slug)):
             db.add(Category(name=name, slug=slug, icon=icon))
     db.commit()
+
+
+def seed_demo_users(db: Session) -> None:
+    """Create the demo author/admin accounts. Only called when SEED_DEMO is on."""
+    if not settings.DEMO_AUTHOR_PASSWORD or not settings.DEMO_ADMIN_PASSWORD:
+        raise RuntimeError(
+            "DEMO_AUTHOR_PASSWORD va DEMO_ADMIN_PASSWORD .env faylida bo'lishi shart"
+        )
 
     author = db.scalar(select(User).where(User.username == "muallif"))
     if not author:
@@ -65,3 +67,8 @@ def seed(db: Session) -> None:
 
     # Sample books are intentionally NOT created. Real authors add books from
     # the dashboard, so the public library only shows genuine uploads.
+
+
+def seed(db: Session) -> None:
+    seed_categories(db)
+    seed_demo_users(db)

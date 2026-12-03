@@ -4,7 +4,7 @@
 
   var USER_KEY = 'bv_user';
   var THEME_KEY = 'bv_theme';
-  var PROTECTED = ['dashboard.html', 'add-book.html', 'chat.html', 'reader.html'];
+  var PROTECTED = ['dashboard.html', 'add-book.html', 'chat.html'];
   var t = function (key) { return window.BVI18n ? BVI18n.t(key) : key; };
 
   function languageSwitcher() {
@@ -91,6 +91,18 @@
         '<a class="btn btn-primary btn-sm" href="register.html">' + t('nav.register') + '</a>';
     }
 
+    // Auth/profile shortcuts live inside the mobile dropdown so the compact
+    // header can keep the bell and menu button on the right edge.
+    var mobileAuth = user
+      ? '<div class="nav-mobile-auth">' +
+          '<a href="profile.html?u=' + encodeURIComponent(user.username || '') + '">' + t('nav.profile') + '</a>' +
+          '<button type="button" data-logout>' + t('nav.logout') + '</button>' +
+        '</div>'
+      : '<div class="nav-mobile-auth">' +
+          '<a href="login.html">' + t('nav.login') + '</a>' +
+          '<a href="register.html">' + t('nav.register') + '</a>' +
+        '</div>';
+
     var bell = user
       ? '<div class="header-notifications"><div class="notification-wrap">' +
           '<button class="icon-btn" type="button" data-notifications aria-label="' + t('nav.notifications') + '" aria-expanded="false">' +
@@ -112,11 +124,13 @@
           '<input type="search" name="q" placeholder="Kitob yoki muallif qidirish..." data-i18n-placeholder="nav.searchPlaceholder" aria-label="Kitob qidirish" value="' + BVApi.escapeHtml(currentQuery()) + '">' +
           '<button type="submit" class="btn btn-primary btn-sm" data-i18n="nav.search">Qidirish</button>' +
         '</form>' +
-        bell +
-        '<button class="icon-btn mobile-menu-btn" type="button" data-mobile-menu aria-label="Menyu">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
-        '</button>' +
-        '<nav class="nav-links" data-nav-links>' + links + '</nav>' +
+        '<div class="nav-right">' +
+          bell +
+          '<button class="icon-btn mobile-menu-btn" type="button" data-mobile-menu aria-label="' + t('nav.menu') + '" aria-expanded="false" aria-controls="siteNav">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' +
+          '</button>' +
+        '</div>' +
+        '<nav class="nav-links" id="siteNav" data-nav-links>' + links + mobileAuth + '</nav>' +
         '<div class="nav-actions">' + actions + languageSwitcher() +
           '<button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Mavzuni almashtirish"></button>' +
         '</div>' +
@@ -186,18 +200,65 @@
   }
 
   async function refreshUser() {
-    // Anonymous visitors have no session cookie: skip the needless 401 request.
-    if (!user && !BVApi.isLoggedIn()) {
-      setUser(null);
-      return null;
-    }
+    // The session cookie is httpOnly, so JavaScript cannot detect it. Always
+    // ask the API who we are; this restores the session after localStorage is
+    // cleared and clears stale UI when the session expires.
     try {
       var me = await BVApi.get('/auth/me');
       setUser(me);
       return me;
     } catch (e) {
-      setUser(null);
+      if (e && e.status === 401) setUser(null);
+      else if (!user) setUser(null); // network error keeps a cached profile if present
       return null;
+    }
+  }
+
+  function syncAuthLinks() {
+    var next = '';
+    try { next = new URLSearchParams(location.search).get('next') || ''; } catch (e) { next = ''; }
+    var suffix = next ? '?next=' + encodeURIComponent(next) : '';
+    document.querySelectorAll('[data-auth-register-link]').forEach(function (link) {
+      link.href = 'register.html' + suffix;
+    });
+    document.querySelectorAll('[data-auth-login-link]').forEach(function (link) {
+      link.href = 'login.html' + suffix;
+    });
+  }
+
+  function renderAuthContext() {
+    syncAuthLinks();
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { params = new URLSearchParams(); }
+    var next = params.get('next') || '';
+    var reason = params.get('reason') || '';
+    var isReader = /reader\.html/i.test(next) || reason === 'reader';
+
+    var resetDone = document.getElementById('loginResetDone');
+    if (resetDone) resetDone.hidden = params.get('reset') !== '1';
+
+    var authNotice = document.getElementById('authRequiredNotice');
+    if (authNotice) {
+      if (next || reason === 'auth' || reason === 'reader') {
+        authNotice.innerHTML = '<span>' + t(isReader ? 'auth.needReader' : 'auth.needLogin') + '</span> ' +
+          '<a href="register.html' + (next ? '?next=' + encodeURIComponent(next) : '') + '">' +
+          t('nav.register') + '</a>';
+        authNotice.hidden = false;
+      } else {
+        authNotice.hidden = true;
+        authNotice.innerHTML = '';
+      }
+    }
+
+    var registerNotice = document.getElementById('registerRequiredNotice');
+    if (registerNotice) {
+      if (next || reason === 'auth' || reason === 'reader') {
+        registerNotice.innerHTML = '<span>' + t(isReader ? 'auth.registerForReader' : 'auth.registerToContinue') + '</span>';
+        registerNotice.hidden = false;
+      } else {
+        registerNotice.hidden = true;
+        registerNotice.innerHTML = '';
+      }
     }
   }
 
@@ -282,8 +343,8 @@
         if (errorBox) errorBox.textContent = 'Barcha maydonlarni to\'ldiring.';
         return;
       }
-      if (payload.password.length < 6) {
-        if (errorBox) errorBox.textContent = 'Parol kamida 6 belgidan iborat bo\'lishi kerak.';
+      if (payload.password.length < 8) {
+        if (errorBox) errorBox.textContent = 'Parol kamida 8 belgidan iborat bo\'lishi kerak.';
         return;
       }
       if (payload.password !== confirm) {
@@ -302,6 +363,98 @@
         if (submit) submit.disabled = false;
       }
     });
+
+    var forgotForm = document.getElementById('forgotForm');
+    if (forgotForm) forgotForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      var errorBox = forgotForm.querySelector('[data-form-error]');
+      var result = document.getElementById('forgotResult');
+      var submit = forgotForm.querySelector('button[type="submit"]');
+      if (errorBox) errorBox.textContent = '';
+      if (result) { result.hidden = true; result.textContent = ''; }
+      var login = String((forgotForm.querySelector('[name="login"]') || {}).value || '').trim();
+      if (!login) {
+        if (errorBox) errorBox.textContent = 'Email yoki foydalanuvchi nomini kiriting.';
+        return;
+      }
+      if (submit) submit.disabled = true;
+      try {
+        var data = await BVApi.post('/auth/forgot-password', { login: login });
+        if (result) {
+          result.innerHTML = '';
+          var msg = document.createElement('span');
+          msg.textContent = (data && data.message) || "Agar hisob mavjud bo'lsa, tiklash havolasi yuborildi.";
+          result.appendChild(msg);
+          if (data && data.reset_url) {
+            var go = document.createElement('a');
+            go.className = 'btn btn-primary btn-sm';
+            var href = data.reset_url;
+            try {
+              var parsed = new URL(href, location.origin);
+              href = parsed.pathname + parsed.search + parsed.hash;
+            } catch (e) { /* keep the absolute URL */ }
+            go.href = href;
+            go.textContent = t('auth.openReset');
+            go.style.marginLeft = '10px';
+            go.style.textDecoration = 'none';
+            result.appendChild(go);
+          }
+          result.hidden = false;
+        }
+        forgotForm.reset();
+      } catch (err) {
+        if (errorBox) errorBox.textContent = err.message || 'So\'rov yuborilmadi.';
+      } finally {
+        if (submit) submit.disabled = false;
+      }
+    });
+
+    var resetForm = document.getElementById('resetForm');
+    if (resetForm) {
+      var tokenInput = resetForm.querySelector('[name="token"]');
+      var token = '';
+      try { token = new URLSearchParams(location.search).get('token') || ''; } catch (e) { token = ''; }
+      if (tokenInput) tokenInput.value = token;
+      var invalidBox = document.getElementById('resetInvalid');
+      if (!token && invalidBox) invalidBox.hidden = false;
+      resetForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var errorBox = resetForm.querySelector('[data-form-error]');
+        var result = document.getElementById('resetResult');
+        var submit = resetForm.querySelector('button[type="submit"]');
+        if (errorBox) errorBox.textContent = '';
+        if (result) { result.hidden = true; result.textContent = ''; }
+        var password = String((resetForm.querySelector('[name="password"]') || {}).value || '');
+        var confirm = String((resetForm.querySelector('[name="confirm_password"]') || {}).value || '');
+        if (!token) {
+          if (errorBox) errorBox.textContent = 'Tiklash havolasi topilmadi. Qaytadan so\'rov yuboring.';
+          return;
+        }
+        if (password.length < 8) {
+          if (errorBox) errorBox.textContent = 'Parol kamida 8 belgidan iborat bo\'lishi kerak.';
+          return;
+        }
+        if (password !== confirm) {
+          if (errorBox) errorBox.textContent = 'Parollar mos kelmadi.';
+          return;
+        }
+        if (submit) submit.disabled = true;
+        try {
+          var data = await BVApi.post('/auth/reset-password', { token: token, password: password });
+          if (result) {
+            result.textContent = (data && data.message) || 'Parolingiz yangilandi.';
+            result.hidden = false;
+          }
+          BVApi.showToast((data && data.message) || 'Parolingiz yangilandi');
+          setTimeout(function () { location.href = 'login.html?reset=1'; }, 1600);
+        } catch (err) {
+          if (errorBox) errorBox.textContent = err.message || 'Parolni yangilab bo\'lmadi.';
+          if (invalidBox) invalidBox.hidden = false;
+        } finally {
+          if (submit) submit.disabled = false;
+        }
+      });
+    }
   }
 
   async function loadNotifications() {
@@ -329,6 +482,13 @@
     } catch (e) { /* notifications are optional */ }
   }
 
+  function setMenuOpen(open) {
+    var links = document.querySelector('[data-nav-links]');
+    var button = document.querySelector('[data-mobile-menu]');
+    if (links) links.classList.toggle('is-open', !!open);
+    if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   function bindGlobalEvents() {
     document.addEventListener('click', async function (event) {
       var themeButton = event.target.closest('[data-theme-toggle]');
@@ -340,7 +500,7 @@
       var menuButton = event.target.closest('[data-mobile-menu]');
       if (menuButton) {
         var links = document.querySelector('[data-nav-links]');
-        if (links) links.classList.toggle('is-open');
+        setMenuOpen(!(links && links.classList.contains('is-open')));
         return;
       }
 
@@ -370,9 +530,23 @@
       if (!event.target.closest('.notification-wrap')) {
         document.querySelectorAll('[data-notifications-panel]').forEach(function (p) { p.hidden = true; });
       }
+
+      // Clicking a link inside the mobile menu (or anywhere outside it) closes it.
+      if (event.target.closest('[data-nav-links] a')) {
+        setMenuOpen(false);
+      } else if (!event.target.closest('[data-nav-links]') && !event.target.closest('[data-mobile-menu]')) {
+        setMenuOpen(false);
+      }
     });
 
-    document.addEventListener('bv:lang', function () { renderShell(); });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        document.querySelectorAll('[data-notifications-panel]').forEach(function (p) { p.hidden = true; });
+      }
+    });
+
+    document.addEventListener('bv:lang', function () { renderShell(); renderAuthContext(); });
 
     document.addEventListener('bv:unauthorized', function () {
       setUser(null);
@@ -390,6 +564,7 @@
     if (started) return;
     started = true;
     renderShell();
+    renderAuthContext();
     bindAuthForms();
     refreshUser().then(function () { renderLoginNotice(); readyResolve(currentUser()); });
   }

@@ -66,6 +66,56 @@ def test_book_upload_list_and_details(client, book):
     assert "1-bob" in raw.text
 
 
+def test_guest_can_read_free_book(guest_client, book):
+    """Reading a free book must work without an account."""
+    file_id = book["files"][0]["id"]
+
+    files = guest_client.get(f"/api/v1/books/{book['id']}/files")
+    assert files.status_code == 200, files.text
+    assert len(files.json()) == 1
+
+    raw = guest_client.get(f"/api/v1/files/{file_id}/raw")
+    assert raw.status_code == 200, raw.text
+    assert "1-bob" in raw.text
+
+    progress = guest_client.get(f"/api/v1/reader/progress/{book['id']}")
+    assert progress.status_code == 200, progress.text
+    assert progress.json()["bookmarks"] == []
+    assert progress.json()["book"]["title"] == book["title"]
+
+
+def test_guest_cannot_save_or_download(guest_client, book):
+    """Saving progress and downloading still require an account."""
+    file_id = book["files"][0]["id"]
+
+    progress = guest_client.put(
+        f"/api/v1/reader/progress/{book['id']}",
+        json={"page": 2, "scroll": 0},
+    )
+    assert progress.status_code == 401, progress.text
+
+    bookmark = guest_client.post(
+        f"/api/v1/books/{book['id']}/bookmarks",
+        json={"page": 2, "note": "guest"},
+    )
+    assert bookmark.status_code == 401, bookmark.text
+
+    download = guest_client.get(
+        f"/api/v1/files/{file_id}/raw", params={"download": "true"}
+    )
+    assert download.status_code == 401, download.text
+
+
+def test_logged_in_user_can_download(client, book):
+    login(client, "reader@example.com")
+    file_id = book["files"][0]["id"]
+    download = client.get(
+        f"/api/v1/files/{file_id}/raw", params={"download": "true"}
+    )
+    assert download.status_code == 200, download.text
+    assert "attachment" in download.headers.get("content-disposition", "")
+
+
 def test_favorite_review_and_progress(client, book):
     login(client, "reader@example.com")
 
@@ -323,3 +373,93 @@ def test_login_by_username(client):
     assert response.status_code == 200, response.text
     assert client.get("/api/v1/auth/me").json()["username"] == "testreader"
     login(client, "reader@example.com")
+
+
+def test_public_profile_does_not_leak_email(client, author):
+    """Public profiles must not expose the private email address."""
+    response = client.get("/api/v1/users/testauthor")
+    assert response.status_code == 200, response.text
+    assert "email" not in response.json()["user"]
+
+
+def test_forgot_password_without_smtp(client):
+    """Without SMTP the reset link is returned so recovery still works."""
+    response = client.post("/api/v1/auth/forgot-password", json={
+        "login": "reader@example.com"
+    })
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert "sozlanmagan" in body["message"].lower()
+    assert body["reset_url"] and "reset-password.html?token=" in body["reset_url"]
+
+
+def test_forgot_password_unknown_account_has_no_link(client):
+    """Unknown accounts must not receive a reset link."""
+    response = client.post("/api/v1/auth/forgot-password", json={
+        "login": "nobody@example.com"
+    })
+    assert response.status_code == 200, response.text
+    assert response.json()["reset_url"] is None
+
+
+def test_password_reset_via_forgot_password(client):
+    """The fallback reset link from /forgot-password actually resets the password."""
+    client.post("/api/v1/auth/register", json={
+        "username": "forgotuser",
+        "email": "forgot@example.com",
+        "password": "Password123",
+        "full_name": "Forgot User",
+    })
+    client.post("/api/v1/auth/logout")
+
+    body = client.post("/api/v1/auth/forgot-password", json={
+        "login": "forgot@example.com"
+    }).json()
+    token = body["reset_url"].split("token=", 1)[1]
+
+    reset = client.post("/api/v1/auth/reset-password", json={
+        "token": token, "password": "BrandNewPass123"
+    })
+    assert reset.status_code == 200, reset.text
+    assert client.post("/api/v1/auth/login", json={
+        "email": "forgot@example.com", "password": "BrandNewPass123"
+    }).status_code == 200
+
+
+def test_password_reset_token_is_single_use(client):
+    """A reset token works once and stops working after the password changes."""
+    registered = client.post("/api/v1/auth/register", json={
+        "username": "resetuser",
+        "email": "reset@example.com",
+        "password": "Password123",
+        "full_name": "Reset User",
+    })
+    assert registered.status_code == 200, registered.text
+    user_id = registered.json()["id"]
+
+    from app.database import SessionLocal
+    from app.models import User
+    from app.utils.security import create_reset_token
+
+    with SessionLocal() as db:
+        user = db.get(User, user_id)
+        token = create_reset_token(user.id, user.username, user.hashed_password)
+
+    reset = client.post("/api/v1/auth/reset-password", json={
+        "token": token, "password": "NewPassword123"
+    })
+    assert reset.status_code == 200, reset.text
+
+    reused = client.post("/api/v1/auth/reset-password", json={
+        "token": token, "password": "AnotherPassword123"
+    })
+    assert reused.status_code == 400
+
+    client.post("/api/v1/auth/logout")
+    assert client.post("/api/v1/auth/login", json={
+        "email": "resetuser", "password": "Password123"
+    }).status_code == 401
+    assert client.post("/api/v1/auth/login", json={
+        "email": "resetuser", "password": "NewPassword123"
+    }).status_code == 200
+

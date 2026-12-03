@@ -407,6 +407,13 @@
     }
   }
 
+  function downloadHref(book, file) {
+    if (!BVAuth.currentUser()) {
+      return 'login.html?next=' + encodeURIComponent('book-details.html?slug=' + slugOf(book)) + '&reason=download';
+    }
+    return '/api/v1/files/' + encodeURIComponent(file.id) + '/raw?download=true';
+  }
+
   function fileRowsHtml(book) {
     var files = book.files || [];
     if (!files.length) return '<p class="text-muted" style="font-size:13px">' + tr('detail.noFiles') + '</p>';
@@ -418,7 +425,8 @@
         '<span class="file-info"><strong>' + esc(f.filename || 'Fayl') + '</strong><small>' + esc(format) + size + '</small></span>' +
         '<span class="file-actions">' +
           (readable ? '<a class="btn btn-primary btn-sm" href="reader.html?id=' + encodeURIComponent(book.id) + '&file=' + encodeURIComponent(f.id) + '">' + tr('detail.read') + '</a>' : '') +
-          '<a class="btn btn-ghost btn-sm" href="' + esc(f.url || '/api/v1/files/' + f.id + '/raw') + '" download>' + tr('detail.download') + '</a>' +
+          '<a class="btn btn-ghost btn-sm" href="' + esc(downloadHref(book, f)) + '">' +
+            (BVAuth.currentUser() ? tr('detail.download') : tr('detail.downloadLogin')) + '</a>' +
         '</span></div>';
     }).join('');
   }

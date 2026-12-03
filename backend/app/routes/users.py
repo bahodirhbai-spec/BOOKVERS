@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Book, Favorite, Follow, User
 from app.routes.deps import get_current_user, optional_user
-from app.schemas.user import UserOut, UserProfileOut, UserUpdateIn
+from app.schemas.user import PublicUserOut, UserOut, UserProfileOut, UserUpdateIn
 from app.schemas.message import BlockedUserOut
 from app.services import block_service, book_service, file_service
 
@@ -95,7 +95,7 @@ def profile(username: str, db: Session = Depends(get_db),
     ) if book_ids else 0
     following = bool(current and db.get(Follow, (current.id, target.id)))
     return {
-        "user": UserOut.model_validate(target),
+        "user": PublicUserOut.model_validate(target),
         "books": [book_service.book_to_out(db, b, current.id if current else None) for b in books],
         "stats": {"books": len(books), "views": sum(b.views for b in books),
                   "favorites": total_favorites},

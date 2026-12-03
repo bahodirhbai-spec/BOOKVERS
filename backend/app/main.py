@@ -12,15 +12,20 @@ from app.routes import (
     admin, auth, books, categories, chat, dashboard, favorites, files,
     notifications, reader, users,
 )
-from app.seed import seed
+from app.seed import seed_categories, seed_demo_users
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    if settings.SEED_DEMO:
-        with SessionLocal() as db:
-            seed(db)
+    # Public static subdirectories must exist before StaticFiles serves them.
+    for folder in ("covers", "avatars", "books"):
+        (settings.upload_root / folder).mkdir(parents=True, exist_ok=True)
+    with SessionLocal() as db:
+        # Categories are system reference data and must always exist.
+        seed_categories(db)
+        if settings.SEED_DEMO:
+            seed_demo_users(db)
     yield
 
 
@@ -70,5 +75,13 @@ for router in (
 ):
     app.include_router(router, prefix=PREFIX)
 
-app.mount("/uploads", StaticFiles(directory=settings.upload_root, check_dir=False), name="uploads")
+# Covers and avatars are public. Book files are NOT mounted statically:
+# they are served only through /api/v1/files/{id}/raw, which enforces
+# visibility rules and requires an account for downloads.
+for _folder in ("covers", "avatars"):
+    app.mount(
+        f"/uploads/{_folder}",
+        StaticFiles(directory=settings.upload_root / _folder, check_dir=False),
+        name=f"uploads-{_folder}",
+    )
 app.mount("/", StaticFiles(directory=settings.frontend_root, html=True, check_dir=False), name="frontend")

@@ -183,16 +183,20 @@ def create_book(db: Session, user: User, data: dict, cover: UploadFile | None,
 
     for upload in files:
         saved = file_service.save_book_file(upload)
-        db.add(BookFile(
+        book_file = BookFile(
             book_id=book.id,
             filename=saved["filename"],
             stored_name=saved["stored_name"],
-            url=saved["url"],
+            # Book files are only served through the access-controlled API.
+            url="",
             kind="book",
             format=saved["format"],
             mime_type=saved["mime_type"],
             size=saved["size"],
-        ))
+        )
+        db.add(book_file)
+        db.flush()
+        book_file.url = f"/api/v1/files/{book_file.id}/raw"
 
     db.commit()
     db.refresh(book)
@@ -217,11 +221,14 @@ def update_book(db: Session, book: Book, data: dict) -> BookOut:
 
 
 def delete_book(db: Session, book: Book) -> None:
-    urls = [book.cover_url] + [img.url for img in book.images] + [f.url for f in book.files]
+    urls = [book.cover_url] + [img.url for img in book.images]
+    stored_files = [f.stored_name for f in book.files]
     db.delete(book)
     db.commit()
     for url in urls:
         file_service.remove_file(url)
+    for stored_name in stored_files:
+        file_service.remove_book_file(stored_name)
 
 
 def toggle_favorite(db: Session, book: Book, user: User) -> bool:

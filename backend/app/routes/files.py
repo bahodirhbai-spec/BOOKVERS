@@ -17,11 +17,15 @@ def raw_file(file_id: int, download: bool = False, db: Session = Depends(get_db)
     if not file:
         raise HTTPException(404, "Fayl topilmadi")
     book = file.book
-    if book.status != "approved" and (not user or (user.id != book.owner_id and not user.is_admin)):
+    privileged = bool(user and (user.id == book.owner_id or user.is_admin))
+    if book.status != "approved" and not privileged:
         raise HTTPException(403, "Bu fayl ko'rinmaydi")
+    # Free books can be read by guests; paid books require an account.
+    if not book.is_free and not privileged:
+        raise HTTPException(403, "Bu kitob pullik")
     if download:
-        if not book.is_free and (not user or (user.id != book.owner_id and not user.is_admin)):
-            raise HTTPException(403, "Bu kitob pullik")
+        if not user:
+            raise HTTPException(401, "Yuklab olish uchun avval tizimga kiring")
         book.downloads += 1
         db.commit()
     path = settings.upload_root / "books" / file.stored_name

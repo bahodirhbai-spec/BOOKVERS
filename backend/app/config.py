@@ -30,6 +30,21 @@ class Settings(BaseSettings):
     DEMO_AUTHOR_PASSWORD: str = ""
     DEMO_ADMIN_PASSWORD: str = ""
 
+    # Password recovery (optional). Configure SMTP to let users reset their own
+    # password by email. When SMTP_HOST is empty and RESET_LINK_FALLBACK is on,
+    # the reset link is returned to the page instead of being emailed, so the
+    # recovery flow still works on private/self-hosted installs.
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    SMTP_STARTTLS: bool = True
+    SMTP_SSL: bool = False
+    RESET_LINK_FALLBACK: bool = True
+    PASSWORD_RESET_EXPIRE_MINUTES: int = 30
+    SUPPORT_EMAIL: str = "admin@example.com"
+
     @property
     def upload_root(self) -> Path:
         return Path(self.UPLOAD_DIR).resolve()

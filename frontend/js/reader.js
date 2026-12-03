@@ -4,6 +4,7 @@
 
   var esc = BVApi.escapeHtml;
   var RECENT_KEY = 'bv_recent_books';
+  var GUEST_KEY = 'bv_guest_progress';
   // Bundled locally so reading works on any phone/network without a CDN.
   var PDF_JS = 'js/vendor/pdf.min.js';
   var PDF_WORKER = 'js/vendor/pdf.worker.min.js';
@@ -27,7 +28,55 @@
   }
 
   function rawURL(file) {
-    return file && (file.url || ('/api/v1/files/' + file.id + '/raw')) || '';
+    // Always go through the API: it enforces visibility/download rules and
+    // keeps book files out of the public static folder.
+    return file ? '/api/v1/files/' + encodeURIComponent(file.id) + '/raw' : '';
+  }
+
+  function isGuest() { return !BVAuth.currentUser(); }
+
+  function readerNext() {
+    return 'reader.html?id=' + encodeURIComponent(state.bookId || '') +
+      (state.file ? '&file=' + encodeURIComponent(state.file.id) : '');
+  }
+
+  function loginForAction(action) {
+    location.href = 'login.html?next=' + encodeURIComponent(readerNext()) +
+      '&reason=' + encodeURIComponent(action || 'auth');
+  }
+
+  function guestProgress() {
+    if (!state.bookId) return null;
+    try {
+      var all = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}') || {};
+      return all[String(state.bookId)] || null;
+    } catch (e) { return null; }
+  }
+
+  function saveGuestProgress() {
+    if (!state.bookId) return;
+    var doc = document.getElementById('readerDocument');
+    try {
+      var all = JSON.parse(localStorage.getItem(GUEST_KEY) || '{}') || {};
+      all[String(state.bookId)] = {
+        page: state.page,
+        scroll: Math.round((doc && doc.scrollTop) || (state.progress && state.progress.scroll) || 0),
+        percent: Math.round((state.progress && state.progress.percent) || 0),
+        updated_at: new Date().toISOString()
+      };
+      localStorage.setItem(GUEST_KEY, JSON.stringify(all));
+    } catch (e) { /* storage unavailable */ }
+  }
+
+  function downloadLink(file) {
+    if (isGuest()) {
+      return 'login.html?next=' + encodeURIComponent(readerNext()) + '&reason=download';
+    }
+    return '/api/v1/files/' + encodeURIComponent(file.id) + '/raw?download=true';
+  }
+
+  function downloadLabel() {
+    return isGuest() ? 'Yuklab olish uchun kirish' : 'Faylni yuklab olish';
   }
 
   function fileFormat(file) {
@@ -44,6 +93,7 @@
 
   function buildShell() {
     var book = state.book || {};
+    var next = encodeURIComponent(readerNext());
     var options = state.files.map(function (f) {
       return '<option value="' + esc(f.id) + '"' + (state.file && String(f.id) === String(state.file.id) ? ' selected' : '') + '>' +
         esc(f.filename || ('Fayl ' + f.id)) + ' (' + esc(fileFormat(f).toUpperCase()) + ')</option>';
@@ -52,7 +102,9 @@
     root.innerHTML =
       '<div class="reader-topbar"><div class="container reader-topbar-inner">' +
         '<a class="btn btn-ghost btn-sm" href="book-details.html?slug=' + encodeURIComponent(book.slug || state.bookId) + '">← Kitob</a>' +
-        '<div class="reader-title"><strong>' + esc(book.title || 'Kitob o\'quvchi') + '</strong><small>O\'qish jarayoni avtomatik saqlanadi</small></div>' +
+        '<div class="reader-title"><strong>' + esc(book.title || 'Kitob o\'quvchi') + '</strong><small>' +
+          (isGuest() ? 'Bepul o\'qish · jarayon shu qurilmada saqlanadi' : 'O\'qish jarayoni avtomatik saqlanadi') +
+        '</small></div>' +
         '<div class="reader-tools">' +
           '<select id="fileSwitch" aria-label="Fayl tanlash">' + options + '</select>' +
           '<button class="icon-btn" type="button" data-reader-prev" aria-label="Oldingi sahifa">‹</button>' +
@@ -67,6 +119,12 @@
           '<a class="btn btn-ghost btn-sm" href="chat.html?book=' + encodeURIComponent(state.bookId) + '">Muallifga yozish</a>' +
         '</div>' +
       '</div></div>' +
+      (isGuest() ? '<div class="reader-guest-note"><div class="container reader-guest-note-inner">' +
+        '<span>📖 <strong>Bepul o\'qish.</strong> Xatcho\'p, saqlash, izoh va yuklab olish uchun account kerak.</span>' +
+        '<span class="reader-guest-actions">' +
+          '<a class="btn btn-primary btn-sm" href="register.html?next=' + next + '">Ro\'yxatdan o\'tish</a>' +
+          '<a class="btn btn-ghost btn-sm" href="login.html?next=' + next + '">Kirish</a>' +
+        '</span></div></div>' : '') +
       '<div class="reader-stage"><div class="reader-document" id="readerDocument">' +
         '<div class="reader-loading"><span class="spinner"></span><span>Fayl ochilmoqda...</span></div>' +
       '</div></div>' +
@@ -129,6 +187,7 @@
 
     var bookmarkToggle = root.querySelector('[data-bookmarks-toggle]');
     if (bookmarkToggle) bookmarkToggle.addEventListener('click', function () {
+      if (isGuest()) { loginForAction('bookmark'); return; }
       var panel = root.querySelector('[data-bookmark-panel]');
       if (panel) { panel.hidden = !panel.hidden; renderBookmarks(); }
     });
@@ -149,10 +208,10 @@
 
     window.addEventListener('beforeunload', function () {
       rememberRecent();
-      if (state.bookId) {
-        BVApi.put('/reader/progress/' + state.bookId, { page: state.page, scroll: Math.round((document.getElementById('readerDocument') || {}).scrollTop || 0) })
-          .catch(function () { /* best effort */ });
-      }
+      if (!state.bookId) return;
+      if (isGuest()) { saveGuestProgress(); return; }
+      BVApi.put('/reader/progress/' + state.bookId, { page: state.page, scroll: Math.round((document.getElementById('readerDocument') || {}).scrollTop || 0) })
+        .catch(function () { /* best effort */ });
     });
   }
 
@@ -192,6 +251,7 @@
 
   async function saveProgress() {
     if (!state.bookId) return;
+    if (isGuest()) { saveGuestProgress(); rememberRecent(); return; }
     var doc = document.getElementById('readerDocument');
     try {
       var result = await BVApi.put('/reader/progress/' + state.bookId, {
@@ -249,7 +309,7 @@
       state.mode = '';
       doc.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><h3>PDF faylni ochib bo\'lmadi</h3><p>' +
         esc(err.message || 'Fayl formati noto\'g\'ri yoki serverda muammo bor.') + '</p>' +
-        '<a class="btn btn-ghost" href="' + esc(rawURL(file)) + '" download>Faylni yuklab olish</a></div>';
+        '<a class="btn btn-ghost" href="' + esc(downloadLink(file)) + '">' + esc(downloadLabel()) + '</a></div>';
     }
   }
 
@@ -316,7 +376,7 @@
       state.mode = '';
       doc.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><h3>EPUB faylni ochib bo\'lmadi</h3><p>' +
         esc(err.message || 'Fayl ochilmadi.') + '</p>' +
-        '<a class="btn btn-ghost" href="' + esc(rawURL(file)) + '" download>Faylni yuklab olish</a></div>';
+        '<a class="btn btn-ghost" href="' + esc(downloadLink(file)) + '">' + esc(downloadLabel()) + '</a></div>';
     }
   }
 
@@ -370,7 +430,7 @@
 
   /* ---------- Bookmarks ---------- */
   async function addBookmarkNow() {
-    if (!BVAuth.currentUser()) { location.href = 'login.html?next=' + encodeURIComponent('reader.html?id=' + state.bookId); return; }
+    if (isGuest()) { loginForAction('bookmark'); return; }
     var note = window.prompt('Xatcho\'p uchun izoh (ixtiyoriy):', 'Sahifa ' + state.page);
     if (note === null) return;
     try {
@@ -425,7 +485,6 @@
 
   /* ---------- Boot ---------- */
   BVAuth.ready.then(async function () {
-    if (!BVAuth.requireAuth('reader.html' + location.search)) return;
     root = document.getElementById('readerRoot');
     if (!root) return;
     var params = new URLSearchParams(location.search);
@@ -444,6 +503,15 @@
       }
       if (!state.progress || typeof state.progress !== 'object') {
         state.progress = { page: 1, scroll: 0, percent: 0, bookmarks: [], book: null };
+      }
+      if (isGuest()) {
+        // Guests read for free and keep their place only in this browser.
+        var local = guestProgress();
+        if (local) {
+          state.progress.page = local.page || 1;
+          state.progress.scroll = local.scroll || 0;
+          state.progress.percent = local.percent || 0;
+        }
       }
       state.book = state.progress.book || {};
       state.page = Math.max(1, parseInt(state.progress.page, 10) || 1);

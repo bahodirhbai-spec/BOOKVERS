@@ -62,3 +62,14 @@ def remove_file(url: str | None) -> None:
         target.unlink(missing_ok=True)
     except OSError:
         pass
+
+
+def remove_book_file(stored_name: str | None) -> None:
+    """Delete a stored book file (not served from the public uploads tree)."""
+    if not stored_name:
+        return
+    target = settings.upload_root / "books" / Path(stored_name).name
+    try:
+        target.unlink(missing_ok=True)
+    except OSError:
+        pass

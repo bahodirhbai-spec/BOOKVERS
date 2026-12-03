@@ -136,8 +136,13 @@ def add_review(book_id: int, data: ReviewIn, db: Session = Depends(get_db),
 
 
 @router.get("/{book_id}/files", response_model=list[BookFileOut])
-def book_files(book_id: int, db: Session = Depends(get_db)):
+def book_files(book_id: int, db: Session = Depends(get_db),
+               current: User | None = Depends(optional_user)):
     book = book_service.get_book_by_id(db, book_id)
+    if book.status != "approved" and (
+        not current or (current.id != book.owner_id and not current.is_admin)
+    ):
+        raise HTTPException(404, "Kitob topilmadi")
     return [BookFileOut.model_validate(f) for f in book.files]
 
 

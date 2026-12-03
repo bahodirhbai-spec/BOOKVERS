@@ -12,6 +12,9 @@ os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-for-hs256"
 os.environ["SEED_DEMO"] = "false"
 # TestClient uses http://testserver, so cookies must not be HTTPS-only here.
 os.environ["COOKIE_SECURE"] = "false"
+# Password recovery should report as unavailable in tests (no mail server).
+os.environ["SMTP_HOST"] = ""
+os.environ["BASE_URL"] = "http://testserver"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -21,6 +24,13 @@ from app.main import app  # noqa: E402
 
 @pytest.fixture(scope="session")
 def client():
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture(scope="session")
+def guest_client():
+    """A separate client with no cookies, i.e. a not-logged-in visitor."""
     with TestClient(app) as c:
         yield c
 

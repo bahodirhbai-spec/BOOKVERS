@@ -50,6 +50,16 @@ def authenticate_user(db: Session, login: str, password: str) -> User:
     return user
 
 
+def find_user_by_login(db: Session, login: str) -> User | None:
+    """Find an account by email address or username (case-insensitive email)."""
+    value = (login or "").strip()
+    if not value:
+        return None
+    return db.scalar(
+        select(User).where(or_(User.email == value.lower(), User.username == value))
+    )
+
+
 def set_session_cookie(response: Response, user: User) -> None:
     token = create_access_token({"sub": str(user.id), "username": user.username})
     response.set_cookie(
